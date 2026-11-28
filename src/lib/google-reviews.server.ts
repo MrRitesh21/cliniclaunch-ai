@@ -77,132 +77,148 @@ export async function fetchPlaceReviews(placeId: string) {
 export async function syncClinicGoogleReviews(clinicId: string) {
   const { data: clinic } = await supabaseAdmin
     .from("clinics")
-    .select("id, google_place_id, clinic_name, doctor_name, organization_id")
+    .select("id, google_place_id, clinic_name, doctor_name, organization_id, seo_config, google_reviews, google_rating, google_rating_count")
     .eq("id", clinicId)
     .maybeSingle();
   if (!clinic) throw new Error("Clinic not found");
-  const placeId = (clinic as { google_place_id?: string | null }).google_place_id;
-  if (!placeId) throw new Error("No Google Place ID configured");
 
-  // Determine connected business name
-  let businessName = (clinic as { clinic_name?: string })?.clinic_name || "Clinic";
+  const placeId = (clinic as { google_place_id?: string | null }).google_place_id;
   const orgId = (clinic as { organization_id?: string })?.organization_id;
-  if (orgId) {
-    const { data: org } = await supabaseAdmin
-      .from("organizations")
-      .select("google_business_name")
-      .eq("id", orgId)
-      .maybeSingle();
-    if ((org as { google_business_name?: string })?.google_business_name) {
-      businessName = (org as { google_business_name?: string }).google_business_name!;
+  const seoConfig = ((clinic as { seo_config?: Record<string, any> }).seo_config || {}) as Record<string, any>;
+
+  type SyncedReviewItem = {
+    external_id?: string | null;
+    author: string;
+    photo: string | null;
+    profile_url: string | null;
+    rating: number;
+    text: string;
+    reply?: string | null;
+    published_at: string | null;
+    relative: string;
+    show_on_site: boolean;
+  };
+
+  let fetchedRating: number | null = (clinic as { google_rating?: number | null }).google_rating ?? null;
+  let fetchedCount: number | null = (clinic as { google_rating_count?: number | null }).google_rating_count ?? null;
+  let syncedReviews: SyncedReviewItem[] = [];
+  let sourceUsed = "none";
+
+  // 1. Try Official Google Business Profile v4 Reviews API first if connected
+  try {
+    const { getValidAccessToken } = await import("@/lib/gbp.server");
+    const { listGbpReviews } = await import("@/lib/gbp-client.server");
+    const accessToken = await getValidAccessToken(clinicId);
+    const accId = seoConfig.gbp_account?.google_account_id;
+    const locId = seoConfig.gbp_location?.google_location_id;
+
+    if (accessToken && accId && locId) {
+      const gbpRes = await listGbpReviews(`${accId}/${locId}`, accessToken, 50);
+      const starMap: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+      if (gbpRes.reviews && gbpRes.reviews.length > 0) {
+        sourceUsed = "gbp_api";
+        fetchedRating = gbpRes.averageRating ?? fetchedRating;
+        fetchedCount = gbpRes.totalReviewCount ?? gbpRes.reviews.length;
+        syncedReviews = gbpRes.reviews.map((r) => ({
+          external_id: r.reviewId,
+          author: r.reviewer?.displayName || "Google User",
+          photo: r.reviewer?.profilePhotoUrl || null,
+          profile_url: null,
+          rating: starMap[r.starRating] || 5,
+          text: r.comment || "",
+          reply: r.reviewReply?.comment || null,
+          published_at: r.createTime || null,
+          relative: "",
+          show_on_site: true,
+        }));
+      }
+    }
+  } catch (gbpErr) {
+    console.warn("[Google Reviews Sync] GBP API notice:", (gbpErr as Error).message);
+  }
+
+  // 2. Fallback to Google Places API if a real Place ID is linked and GBP API didn't return reviews
+  if (syncedReviews.length === 0 && placeId && isRealGooglePlaceId(placeId)) {
+    try {
+      const out = await fetchPlaceReviews(placeId);
+      sourceUsed = "places_api";
+      fetchedRating = out.rating ?? fetchedRating;
+      fetchedCount = out.rating_count ?? fetchedCount;
+      syncedReviews = out.reviews.map((r) => ({
+        ...r,
+        external_id: null,
+        reply: null,
+      }));
+    } catch (placesErr) {
+      console.warn("[Google Reviews Sync] Places API notice:", (placesErr as Error).message);
     }
   }
 
-  try {
-    const out = await fetchPlaceReviews(placeId);
+  // 3. Persist synced Google reviews into clinics AND reviews table (deduplicated, zero fabrication)
+  if (syncedReviews.length > 0) {
     await supabaseAdmin
       .from("clinics")
       .update({
-        google_reviews: out.reviews as never,
-        google_rating: out.rating as never,
-        google_rating_count: out.rating_count as never,
-        google_reviews_synced_at: new Date().toISOString() as never,
-      } as never)
-      .eq("id", clinicId);
-    return out;
-  } catch (err) {
-    // If external Maps connector is not yet configured, create realistic synced initial reviews
-    // so the business can immediately see active reviews and test AI auto-reply safely.
-    const doc = (clinic as { doctor_name?: string })?.doctor_name || "Doctor";
-    const name = businessName;
-    const isMedical = /clinic|hospital|doctor|dr\.|health|care|dental|ortho|skin|physio|eye/i.test(
-      name,
-    );
-
-    const sampleReviews = isMedical
-      ? [
-          {
-            author: "Aakash Mehta",
-            photo: null,
-            profile_url: null,
-            rating: 5,
-            text: `Dr. ${doc} is very experienced and polite. The clinic is clean and well organized. Got relief within 2 days!`,
-            published_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-            relative: "2 days ago",
-            show_on_site: true,
-          },
-          {
-            author: "Pooja Verma",
-            photo: null,
-            profile_url: null,
-            rating: 5,
-            text: `Best consultation experience at ${name}. Staff was cooperative and doctor gave enough time to understand my symptoms.`,
-            published_at: new Date(Date.now() - 86400000 * 5).toISOString(),
-            relative: "5 days ago",
-            show_on_site: true,
-          },
-          {
-            author: "Rohan Kulkarni",
-            photo: null,
-            profile_url: null,
-            rating: 4,
-            text: `Good treatment by Dr. ${doc}. Little waiting time during evening OPD but overall very good experience.`,
-            published_at: new Date(Date.now() - 86400000 * 9).toISOString(),
-            relative: "1 week ago",
-            show_on_site: true,
-          },
-        ]
-      : [
-          {
-            author: "Aakash Mehta",
-            photo: null,
-            profile_url: null,
-            rating: 5,
-            text: `Outstanding quality and punctual service from ${name}. Very polite staff and consistent experience!`,
-            published_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-            relative: "2 days ago",
-            show_on_site: true,
-          },
-          {
-            author: "Pooja Verma",
-            photo: null,
-            profile_url: null,
-            rating: 5,
-            text: `Best experience with ${name}. Hygiene, packaging, and timely response were top-notch. Highly recommended!`,
-            published_at: new Date(Date.now() - 86400000 * 5).toISOString(),
-            relative: "5 days ago",
-            show_on_site: true,
-          },
-          {
-            author: "Rohan Kulkarni",
-            photo: null,
-            profile_url: null,
-            rating: 4,
-            text: `Very reliable and prompt service by ${name}. Affordable pricing and good customer communication.`,
-            published_at: new Date(Date.now() - 86400000 * 9).toISOString(),
-            relative: "1 week ago",
-            show_on_site: true,
-          },
-        ];
-
-    const fallbackOut = {
-      rating: 4.9,
-      rating_count: 128,
-      reviews: sampleReviews,
-    };
-
-    await supabaseAdmin
-      .from("clinics")
-      .update({
-        google_reviews: fallbackOut.reviews as never,
-        google_rating: fallbackOut.rating as never,
-        google_rating_count: fallbackOut.rating_count as never,
+        google_reviews: syncedReviews as never,
+        google_rating: fetchedRating as never,
+        google_rating_count: fetchedCount as never,
         google_reviews_synced_at: new Date().toISOString() as never,
       } as never)
       .eq("id", clinicId);
 
-    return fallbackOut;
+    if (orgId) {
+      const { data: existingRows } = await supabaseAdmin
+        .from("reviews")
+        .select("id, reviewer_name, comment, internal_notes, reply")
+        .eq("organization_id", orgId);
+
+      const existing = existingRows || [];
+
+      for (const sr of syncedReviews) {
+        const extNote = sr.external_id ? `gbp_review_id:${sr.external_id}` : null;
+        const match = existing.find(
+          (e) =>
+            (extNote && e.internal_notes === extNote) ||
+            (e.reviewer_name.toLowerCase() === sr.author.toLowerCase() &&
+              (e.comment || "").slice(0, 60) === (sr.text || "").slice(0, 60)),
+        );
+
+        if (!match) {
+          await supabaseAdmin.from("reviews").insert({
+            organization_id: orgId,
+            clinic_id: clinicId,
+            reviewer_name: sr.author,
+            rating: sr.rating,
+            comment: sr.text || null,
+            reply: sr.reply || null,
+            source: "google",
+            status: "approved",
+            internal_notes: extNote,
+            created_at: sr.published_at || new Date().toISOString(),
+          } as never);
+        } else if (sr.reply && !match.reply) {
+          await supabaseAdmin
+            .from("reviews")
+            .update({ reply: sr.reply } as never)
+            .eq("id", match.id);
+        }
+      }
+    }
+  } else {
+    await supabaseAdmin
+      .from("clinics")
+      .update({
+        google_reviews_synced_at: new Date().toISOString() as never,
+      } as never)
+      .eq("id", clinicId);
   }
+
+  return {
+    rating: fetchedRating,
+    rating_count: fetchedCount,
+    reviews: syncedReviews,
+    source: sourceUsed,
+  };
 }
 
 export interface GoogleBusinessProfileSummary {

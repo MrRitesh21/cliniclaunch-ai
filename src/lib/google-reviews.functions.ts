@@ -188,18 +188,32 @@ export const saveGoogleGmbConnection = createServerFn({ method: "POST" })
       .eq("id", data.clinic_id);
 
     try {
-      await supabaseAdmin.from("gbp_locations").upsert(
-        {
-          clinic_id: data.clinic_id,
-          location_name: resolvedBizName,
-          place_id: cleanPlaceId || `loc-${data.clinic_id}`,
-          is_primary: true,
-          sync_status: "synced",
-          last_synced_at: now,
-          updated_at: now,
-        } as never,
-        { onConflict: "clinic_id,place_id" },
-      );
+      const dbAny = supabaseAdmin as any;
+      const { data: existingLoc } = await dbAny
+        .from("gbp_locations")
+        .select("id")
+        .eq("clinic_id", data.clinic_id)
+        .eq("is_primary", true)
+        .limit(1)
+        .maybeSingle();
+
+      const locPayload = {
+        clinic_id: data.clinic_id,
+        organization_id: data.organization_id || null,
+        google_location_id: cleanPlaceId || `loc-${data.clinic_id}`,
+        location_name: resolvedBizName,
+        place_id: cleanPlaceId || `loc-${data.clinic_id}`,
+        is_primary: true,
+        sync_status: "synced",
+        last_synced_at: now,
+        updated_at: now,
+      };
+
+      if (existingLoc?.id) {
+        await dbAny.from("gbp_locations").update(locPayload).eq("id", existingLoc.id);
+      } else {
+        await dbAny.from("gbp_locations").insert(locPayload);
+      }
     } catch {
       // ignore if gbp_locations table is not yet migrated
     }

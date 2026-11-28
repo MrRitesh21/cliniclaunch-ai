@@ -427,9 +427,32 @@ export const Route = createFileRoute("/api/wa/cron")({
           console.warn("[Cron] Quiet chat follow-up sweep skipped:", err);
         }
 
-        return new Response(JSON.stringify({ ok: true, summary, campaigns: campaignSummary, quietFollowups: quietFollowupSummary }), {
-          headers: { "Content-Type": "application/json" },
-        });
+        // ---- Autonomous Google Business Profile AI Agent -----------------
+        let gbpAgentSummary = { postsProcessed: 0, remindersSent: 0, clinicsAutomated: 0 };
+        try {
+          const { executeGbpScheduledJobs } = await import("@/lib/gbp.server");
+          const gbpOut = await executeGbpScheduledJobs();
+          gbpAgentSummary = {
+            postsProcessed: gbpOut.postsProcessed,
+            remindersSent: gbpOut.remindersSent,
+            clinicsAutomated: gbpOut.clinicsAutomated,
+          };
+        } catch (err) {
+          console.warn("[Cron] GBP AI Agent sweep skipped:", err);
+        }
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            summary,
+            campaigns: campaignSummary,
+            quietFollowups: quietFollowupSummary,
+            gbpAgent: gbpAgentSummary,
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       },
     },
   },

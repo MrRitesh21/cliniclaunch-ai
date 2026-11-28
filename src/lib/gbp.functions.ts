@@ -1,6 +1,6 @@
 /**
  * @module gbp.functions
- * @description TanStack Start server functions for Google Business Profile Management & Automation.
+ * @description TanStack Start server functions for Google Business Profile AI Agent & Automation.
  *
  * All functions validate input with Zod and enforce user authentication & clinic ownership.
  */
@@ -16,7 +16,7 @@ function getAuthUserId(context: unknown): string {
 }
 
 // ============================================================================
-// 1. Integration Readiness & OAuth
+// 1. Integration Readiness, OAuth, Multi-Location Switching & Doctor Settings
 // ============================================================================
 
 export const getGbpReadinessStatus = createServerFn({ method: "POST" })
@@ -43,6 +43,87 @@ export const getGbpOAuthUrl = createServerFn({ method: "POST" })
     const { generateGoogleOAuthUrl } = await import("@/lib/gbp.server");
     const url = await generateGoogleOAuthUrl(data.clinic_id, userId, data.organization_id);
     return { url };
+  });
+
+export const selectGbpLocation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z
+      .object({
+        clinic_id: z.string().uuid(),
+        location_id: z.string().min(1).max(300),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { selectGbpPrimaryLocation } = await import("@/lib/gbp.server");
+    return await selectGbpPrimaryLocation(data.clinic_id, userId, data.location_id);
+  });
+
+export const getGbpAgentSettingsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) => z.object({ clinic_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { assertClinicAccess, getGbpAgentSettings } = await import("@/lib/gbp.server");
+    await assertClinicAccess(data.clinic_id, userId);
+    return await getGbpAgentSettings(data.clinic_id);
+  });
+
+export const saveGbpAgentSettingsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z
+      .object({
+        clinic_id: z.string().uuid(),
+        aiAgentEnabled: z.boolean().optional(),
+        autoSeoOptimize: z.boolean().optional(),
+        seoFocusKeywords: z.string().max(400).optional(),
+        seoTone: z
+          .enum(["warm_professional", "empathetic_family", "clinical_expert", "hinglish_friendly"])
+          .optional(),
+        autoReviewRequests: z.boolean().optional(),
+        reviewRequestDelayHours: z.number().int().min(0).max(72).optional(),
+        autoReviewFollowup: z.boolean().optional(),
+        autoReplyMode: z.enum(["all", "positive_only", "draft_only"]).optional(),
+        replyCustomInstructions: z.string().max(500).optional(),
+        autoDailyPosts: z.boolean().optional(),
+        dailyPostFrequency: z.enum(["daily", "3x_week", "weekly"]).optional(),
+        dailyPostTime: z.string().max(10).optional(),
+        dailyPostCta: z.enum(["BOOK", "CALL", "LEARN_MORE"]).optional(),
+        dailyPostTopics: z.string().max(400).optional(),
+        autoPhotoSchedule: z.boolean().optional(),
+        photoCadence: z.enum(["2x_week", "weekly"]).optional(),
+        weeklyAnalyticsDigest: z.boolean().optional(),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { clinic_id, ...updates } = data;
+    const { saveGbpAgentSettings } = await import("@/lib/gbp.server");
+    return await saveGbpAgentSettings(clinic_id, userId, updates);
+  });
+
+export const runGbpAiAgentNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z
+      .object({
+        clinic_id: z.string().uuid(),
+        force_daily_post: z.boolean().optional(),
+        force_seo: z.boolean().optional(),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { runGbpAiAgentForClinic } = await import("@/lib/gbp.server");
+    return await runGbpAiAgentForClinic(data.clinic_id, userId, {
+      forceDailyPost: data.force_daily_post,
+      forceSeo: data.force_seo,
+    });
   });
 
 export const getGbpCredentials = createServerFn({ method: "POST" })
@@ -95,6 +176,15 @@ export const disconnectGbpAccount = createServerFn({ method: "POST" })
 // 2. AI SEO Profile Optimizer
 // ============================================================================
 
+export const getLatestGbpSeoOptimization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) => z.object({ clinic_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { getLatestSeoOptimizationForClinic } = await import("@/lib/gbp.server");
+    return await getLatestSeoOptimizationForClinic(data.clinic_id, userId);
+  });
+
 export const generateGbpSeoOptimization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) =>
@@ -114,6 +204,28 @@ export const generateGbpSeoOptimization = createServerFn({ method: "POST" })
       userId,
       focusKeywords: data.focus_keywords,
       tone: data.tone,
+    });
+  });
+
+export const applyGbpSeoOptimization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z
+      .object({
+        clinic_id: z.string().uuid(),
+        optimized_title: z.string().max(200).optional(),
+        meta_description: z.string().min(10).max(800),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { applySeoOptimizationToGbp } = await import("@/lib/gbp.server");
+    return await applySeoOptimizationToGbp({
+      clinicId: data.clinic_id,
+      userId,
+      optimizedTitle: data.optimized_title,
+      metaDescription: data.meta_description,
     });
   });
 
@@ -168,19 +280,8 @@ export const listReviewRequests = createServerFn({ method: "POST" })
   .validator((i: unknown) => z.object({ clinic_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const userId = getAuthUserId(context);
-    const { assertClinicAccess } = await import("@/lib/gbp.server");
-    await assertClinicAccess(data.clinic_id, userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: rows, error } = await supabaseAdmin
-      .from("review_requests")
-      .select("*")
-      .eq("clinic_id", data.clinic_id)
-      .order("created_at", { ascending: false })
-      .limit(50);
-
-    if (error) throw error;
-    return rows || [];
+    const { listReviewRequestsForClinic } = await import("@/lib/gbp.server");
+    return await listReviewRequestsForClinic(data.clinic_id, userId);
   });
 
 export const trackReviewClick = createServerFn({ method: "POST" })
@@ -189,22 +290,27 @@ export const trackReviewClick = createServerFn({ method: "POST" })
     const { enforcePolicy, callerIp } = await import("./scale.server");
     await enforcePolicy("consult_ip", `${await callerIp()}:${data.request_id}`);
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin
-      .from("review_requests")
-      .select("id, click_count")
-      .eq("id", data.request_id)
-      .maybeSingle();
-
-    if (row) {
-      await supabaseAdmin
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const dbAny = supabaseAdmin as any;
+      const { data: row } = await dbAny
         .from("review_requests")
-        .update({
-          click_count: (row.click_count || 0) + 1,
-          last_clicked_at: new Date().toISOString(),
-          status: "clicked",
-        } as never)
-        .eq("id", data.request_id);
+        .select("id, click_count")
+        .eq("id", data.request_id)
+        .maybeSingle();
+
+      if (row) {
+        await dbAny
+          .from("review_requests")
+          .update({
+            click_count: (row.click_count || 0) + 1,
+            last_clicked_at: new Date().toISOString(),
+            status: "clicked",
+          })
+          .eq("id", data.request_id);
+      }
+    } catch {
+      // ignore if review_requests table not migrated
     }
     return { ok: true };
   });
@@ -301,9 +407,9 @@ export const saveGbpPost = createServerFn({ method: "POST" })
         post_type: z.enum(["STANDARD", "OFFER", "EVENT"]),
         title: z.string().max(200).optional().nullable(),
         summary: z.string().min(5).max(1500),
-        call_to_action: z.record(z.unknown()).optional(),
-        event_data: z.record(z.unknown()).optional(),
-        offer_data: z.record(z.unknown()).optional(),
+        call_to_action: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+        event_data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+        offer_data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
         media_urls: z.array(z.string().url()).optional(),
         hashtags: z.array(z.string()).optional(),
         scheduled_at: z.string().datetime().optional().nullable(),
@@ -335,19 +441,8 @@ export const listGbpPosts = createServerFn({ method: "POST" })
   .validator((i: unknown) => z.object({ clinic_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const userId = getAuthUserId(context);
-    const { assertClinicAccess } = await import("@/lib/gbp.server");
-    await assertClinicAccess(data.clinic_id, userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: rows, error } = await supabaseAdmin
-      .from("gbp_posts")
-      .select("*")
-      .eq("clinic_id", data.clinic_id)
-      .order("created_at", { ascending: false })
-      .limit(50);
-
-    if (error) throw error;
-    return rows || [];
+    const { listGbpPostsForClinic } = await import("@/lib/gbp.server");
+    return await listGbpPostsForClinic(data.clinic_id, userId);
   });
 
 // ============================================================================
@@ -361,6 +456,54 @@ export const getGbpPhotoScheduler = createServerFn({ method: "POST" })
     const userId = getAuthUserId(context);
     const { getPhotoSchedulerIdeas } = await import("@/lib/gbp.server");
     return await getPhotoSchedulerIdeas(data.clinic_id, userId);
+  });
+
+export const listGbpPhotos = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) => z.object({ clinic_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { listGbpPhotosForClinic } = await import("@/lib/gbp.server");
+    return await listGbpPhotosForClinic(data.clinic_id, userId);
+  });
+
+export const scheduleGbpPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z
+      .object({
+        clinic_id: z.string().uuid(),
+        photo_url: z.string().url(),
+        category: z.enum(["EXTERIOR", "INTERIOR", "AT_WORK", "TEAMS", "ADDITIONAL"]),
+        caption: z.string().max(300).optional().nullable(),
+        scheduled_at: z.string().optional().nullable(),
+        publish_now: z.boolean().optional(),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { scheduleGbpPhotoRecord } = await import("@/lib/gbp.server");
+    return await scheduleGbpPhotoRecord({
+      clinicId: data.clinic_id,
+      userId,
+      photoUrl: data.photo_url,
+      category: data.category,
+      caption: data.caption,
+      scheduledAt: data.scheduled_at,
+      publishNow: data.publish_now,
+    });
+  });
+
+export const deleteGbpPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) =>
+    z.object({ clinic_id: z.string().uuid(), photo_id: z.string().min(1) }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const userId = getAuthUserId(context);
+    const { deleteGbpPhotoRecord } = await import("@/lib/gbp.server");
+    return await deleteGbpPhotoRecord(data.clinic_id, userId, data.photo_id);
   });
 
 // ============================================================================

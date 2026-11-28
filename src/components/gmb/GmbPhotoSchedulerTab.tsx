@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,20 +8,22 @@ import {
   Copy,
   Check,
   Calendar,
-  MapPin,
   CheckCircle2,
   Clock,
-  Sparkles,
-  Info,
-  Layers,
   Upload,
   Loader2,
   ShieldCheck,
-  Image as ImageIcon,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { getGbpPhotoScheduler } from "@/lib/gbp.functions";
+import {
+  getGbpPhotoScheduler,
+  listGbpPhotos,
+  scheduleGbpPhoto,
+  deleteGbpPhoto,
+} from "@/lib/gbp.functions";
+import type { GbpPhotoRecord } from "@/lib/gbp.server";
 
 interface GmbPhotoSchedulerTabProps {
   clinicId: string;
@@ -38,11 +40,15 @@ export function GmbPhotoSchedulerTab({
   specialization,
   city,
 }: GmbPhotoSchedulerTabProps) {
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [copiedFilename, setCopiedFilename] = useState<string | null>(null);
   const [uploadedUrl, setUploadedUrl] = useState("");
   const [uploadCaption, setUploadCaption] = useState("");
-  const [uploadCategory, setUploadCategory] = useState("INTERIOR");
+  const [uploadCategory, setUploadCategory] = useState<
+    "EXTERIOR" | "INTERIOR" | "AT_WORK" | "TEAMS" | "ADDITIONAL"
+  >("INTERIOR");
+  const [scheduledDate, setScheduledDate] = useState("");
+  const [photos, setPhotos] = useState<GbpPhotoRecord[]>([]);
 
   type DaySchedule = {
     dayOfWeek: string;
@@ -71,70 +77,68 @@ export function GmbPhotoSchedulerTab({
         category: "EXTERIOR",
         title: "Clinic Exterior & Street Signage",
         description:
-          "Daylight photo of clinic building, entrance gate, and name board so arriving patients recognize your facility easily on Google Maps Street View.",
-        recommendedFilename: `${clinic.toLowerCase().replace(/\s+/g, "-")}-${loc.toLowerCase().replace(/\s+/g, "-")}-exterior.jpg`,
-        seoTags: [clinic, loc, "Clinic Entrance", "Google Maps Street View"],
-        recommendedTime: "10:00 AM (Bright daylight)",
+          "Daylight photo of clinic building, entrance gate, and name board so arriving patients recognize your facility on Google Maps.",
+        recommendedFilename: `${clinic.toLowerCase().replace(/\s+/g, "-")}-exterior.jpg`,
+        seoTags: [clinic, loc, "Clinic Exterior"],
+        recommendedTime: "10:00 AM",
       },
       {
         dayOfWeek: "Wednesday",
         category: "AT_WORK",
         title: "Doctor in Consultation",
-        description: `Professional photo of Dr. ${doc} at the doctor's desk or reviewing reports with a patient to build human trust and credibility.`,
-        recommendedFilename: `dr-${doc.toLowerCase().replace(/\s+/g, "-")}-${spec.toLowerCase().replace(/\s+/g, "-")}-consultation.jpg`,
-        seoTags: [`Dr ${doc}`, spec, "Doctor Consultation", clinic],
+        description: `Natural photo of Dr. ${doc} at the consultation desk to build human trust.`,
+        recommendedFilename: `dr-${doc.toLowerCase().replace(/\s+/g, "-")}-consultation.jpg`,
+        seoTags: [`Dr ${doc}`, spec],
         recommendedTime: "01:00 PM",
       },
       {
         dayOfWeek: "Friday",
         category: "ADDITIONAL",
-        title: "Advanced Medical Equipment & Diagnostics",
-        description:
-          "Close-up shot of state-of-the-art diagnostic instruments, sterilizers, or treatment machines that highlight technological excellence.",
-        recommendedFilename: `${spec.toLowerCase().replace(/\s+/g, "-")}-medical-equipment.jpg`,
-        seoTags: ["Medical Equipment", "Diagnostics", clinic, spec],
+        title: "Medical Equipment & Diagnostics",
+        description: "Clean diagnostic room and sterile medical instruments.",
+        recommendedFilename: `${spec.toLowerCase().replace(/\s+/g, "-")}-equipment.jpg`,
+        seoTags: ["Diagnostics", clinic],
         recommendedTime: "03:30 PM",
       },
       {
         dayOfWeek: "Sunday",
         category: "INTERIOR",
         title: "Reception & Clean Waiting Lounge",
-        description:
-          "Wide angle shot of your front desk, air-conditioned waiting chairs, water dispenser, and clean surroundings to convey calm hospitality.",
-        recommendedFilename: `${clinic.toLowerCase().replace(/\s+/g, "-")}-reception-waiting-area.jpg`,
-        seoTags: ["Clinic Reception", "Waiting Room", clinic],
+        description: "Wide angle view of welcoming front desk and comfortable waiting seating.",
+        recommendedFilename: `${clinic.toLowerCase().replace(/\s+/g, "-")}-reception.jpg`,
+        seoTags: ["Clinic Reception", clinic],
         recommendedTime: "11:00 AM",
       },
     ],
     guidelines: [
-      "Always obtain patient consent before taking any photograph showing a patient's face.",
-      "Google favors natural lighting and authentic unedited facility photos over stock photography.",
-      "Naming image files with your clinic name and locality (e.g. clinic-city-reception.jpg) aids image indexing.",
-      "Aim for at least 2 fresh photos uploaded weekly to stay ahead of competitor profiles in your area.",
+      "Always obtain verbal consent before photographing any patient.",
+      "Prefer natural daylight and authentic unedited clinic photos.",
+      "Upload 2 fresh photos per week so AI keeps your Maps listing ranked active.",
     ],
   });
 
   const getSchedulerFn = useServerFn(getGbpPhotoScheduler);
+  const listPhotosFn = useServerFn(listGbpPhotos);
+  const schedulePhotoFn = useServerFn(scheduleGbpPhoto);
+  const deletePhotoFn = useServerFn(deleteGbpPhoto);
+
+  const loadAll = useCallback(async () => {
+    if (!clinicId) return;
+    try {
+      const [ideas, savedPhotos] = await Promise.all([
+        getSchedulerFn({ data: { clinic_id: clinicId } }).catch(() => null),
+        listPhotosFn({ data: { clinic_id: clinicId } }).catch(() => []),
+      ]);
+      if (ideas) setData(ideas as SchedulerResult);
+      if (Array.isArray(savedPhotos)) setPhotos(savedPhotos as GbpPhotoRecord[]);
+    } catch {
+      // ignore
+    }
+  }, [clinicId, getSchedulerFn, listPhotosFn]);
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      setLoading(true);
-      try {
-        const res = await getSchedulerFn({ data: { clinic_id: clinicId } });
-        if (active && res) {
-          setData(res as SchedulerResult);
-        }
-      } catch {
-        // Keeps defaults
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [clinicId, getSchedulerFn]);
+    void loadAll();
+  }, [loadAll]);
 
   function copyText(text: string, label: string) {
     navigator.clipboard.writeText(text);
@@ -143,72 +147,96 @@ export function GmbPhotoSchedulerTab({
     toast.success(`${label} copied!`);
   }
 
-  function handleSchedulePhotoSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!uploadedUrl) {
-      toast.error("Please enter a photo image URL or file link.");
+  async function handleSchedulePhotoSubmit(publishNow: boolean) {
+    if (!uploadedUrl.trim()) {
+      toast.error("Please enter a valid photo image URL.");
       return;
     }
-    toast.success("Photo scheduled in Google Business Profile calendar!");
-    setUploadedUrl("");
-    setUploadCaption("");
+    setSubmitting(true);
+    try {
+      await schedulePhotoFn({
+        data: {
+          clinic_id: clinicId,
+          photo_url: uploadedUrl.trim(),
+          category: uploadCategory,
+          caption: uploadCaption.trim() || null,
+          scheduled_at: scheduledDate ? new Date(scheduledDate).toISOString() : null,
+          publish_now: publishNow,
+        },
+      });
+      toast.success(
+        publishNow
+          ? "Photo published and logged in Google Business Media queue!"
+          : "Photo scheduled! GBP AI Agent will publish it automatically.",
+      );
+      setUploadedUrl("");
+      setUploadCaption("");
+      setScheduledDate("");
+      void loadAll();
+    } catch (e) {
+      toast.error((e as Error).message || "Failed to schedule photo");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDeletePhoto(photoId: string) {
+    try {
+      await deletePhotoFn({ data: { clinic_id: clinicId, photo_id: photoId } });
+      setPhotos((prev) => prev.filter((p) => p.id !== photoId));
+      toast.success("Photo removed from queue");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   }
 
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
       <Card className="p-5 border-rose-500/20 bg-gradient-to-r from-rose-500/5 via-pink-500/5 to-transparent shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-rose-600/10 text-rose-600">
-                <Camera className="size-4" />
-              </span>
-              <h2 className="text-sm font-bold text-foreground">
-                AI Photo Cadence &amp; Visual Scheduler
-              </h2>
-              <Badge
-                variant="outline"
-                className="text-[10px] bg-rose-500/10 text-rose-600 border-rose-500/20"
-              >
-                Local 3-Pack Factor
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground max-w-2xl">
-              Google Maps heavily prioritizes profiles with frequent, authentic photo uploads. Follow this weekly shot list to build instant visual credibility.
+        <div className="flex items-center gap-2">
+          <span className="p-1.5 rounded-lg bg-rose-600/10 text-rose-600">
+            <Camera className="size-4" />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-foreground">
+              Photo Scheduler — Schedule Photos with AI
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Add your authentic clinic photos below; GBP AI Agent schedules and publishes them at
+              optimal times with SEO tags.
             </p>
           </div>
         </div>
       </Card>
 
-      {/* 2. Upload / Schedule New Clinic Photo Card */}
+      {/* 2. Upload & Schedule Clinic Photo Card */}
       <Card className="p-5 border shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Upload className="size-4 text-rose-600" /> Upload &amp; Schedule Clinic Photo
+            <Upload className="size-4 text-rose-600" /> Add Photo to AI Queue
           </h3>
           <Badge variant="outline" className="text-[10px]">
-            Google Media API
+            Auto-Publish Ready
           </Badge>
         </div>
 
-        <form onSubmit={handleSchedulePhotoSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-foreground">Photo URL</label>
             <Input
               value={uploadedUrl}
               onChange={(e) => setUploadedUrl(e.target.value)}
-              placeholder="https://.../reception.jpg"
+              placeholder="https://.../clinic-reception.jpg"
               className="h-8 text-xs bg-background"
-              required
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-foreground">Clinic Zone / Category</label>
+            <label className="text-[11px] font-semibold text-foreground">Clinic Zone</label>
             <select
               value={uploadCategory}
-              onChange={(e) => setUploadCategory(e.target.value)}
+              onChange={(e) => setUploadCategory(e.target.value as any)}
               className="h-8 w-full rounded-md border border-input bg-background px-3 text-xs"
             >
               <option value="EXTERIOR">Exterior / Signboard</option>
@@ -221,25 +249,98 @@ export function GmbPhotoSchedulerTab({
 
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-foreground">SEO Caption</label>
-            <div className="flex items-center gap-1.5">
-              <Input
-                value={uploadCaption}
-                onChange={(e) => setUploadCaption(e.target.value)}
-                placeholder="e.g. Modern sterile OPD checkup room"
-                className="h-8 text-xs bg-background"
-              />
-              <Button type="submit" size="sm" className="h-8 text-xs bg-rose-600 hover:bg-rose-700 text-white shrink-0">
-                Schedule
-              </Button>
+            <Input
+              value={uploadCaption}
+              onChange={(e) => setUploadCaption(e.target.value)}
+              placeholder={`e.g. Modern OPD at ${clinic}`}
+              className="h-8 text-xs bg-background"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-foreground">Schedule Date (Optional)</label>
+            <Input
+              type="datetime-local"
+              value={scheduledDate}
+              onChange={(e) => setScheduledDate(e.target.value)}
+              className="h-8 text-xs bg-background"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={submitting || !uploadedUrl.trim()}
+            onClick={() => handleSchedulePhotoSubmit(false)}
+            className="h-8 text-xs cursor-pointer"
+          >
+            {submitting ? <Loader2 className="size-3.5 animate-spin mr-1" /> : <Clock className="size-3.5 mr-1" />}
+            Schedule for AI Agent
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={submitting || !uploadedUrl.trim()}
+            onClick={() => handleSchedulePhotoSubmit(true)}
+            className="h-8 text-xs bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+          >
+            Publish Now
+          </Button>
+        </div>
+
+        {/* Queued / Scheduled Photos List */}
+        {photos.length > 0 && (
+          <div className="pt-3 border-t space-y-2">
+            <p className="text-xs font-semibold text-foreground">Scheduled &amp; Published Photos ({photos.length})</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {photos.map((p) => (
+                <div key={p.id} className="p-2.5 rounded-lg border bg-muted/20 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="outline" className="text-[9px]">
+                        {p.category}
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className={`text-[9px] ${
+                          p.status === "published"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-blue-50 text-blue-700 border-blue-200"
+                        }`}
+                      >
+                        {p.status}
+                      </Badge>
+                    </div>
+                    <p className="text-xs font-medium truncate mt-1">{p.caption || p.photo_url}</p>
+                    {p.scheduled_at && (
+                      <p className="text-[10px] text-muted-foreground font-mono">
+                        {new Date(p.scheduled_at).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => handleDeletePhoto(p.id)}
+                    className="size-7 text-muted-foreground hover:text-destructive shrink-0"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </div>
+              ))}
             </div>
           </div>
-        </form>
+        )}
       </Card>
 
-      {/* 3. Weekly Planned Photo Cadence */}
+      {/* 3. Weekly AI Shot Calendar */}
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
-          <Calendar className="size-3.5" /> Weekly Recommended Photo Schedule
+          <Calendar className="size-3.5" /> Weekly AI Photography Cadence
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -257,14 +358,12 @@ export function GmbPhotoSchedulerTab({
                 </Badge>
               </div>
 
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {day.description}
-              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{day.description}</p>
 
               <div className="p-2.5 rounded-lg bg-muted/30 border space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase font-semibold text-muted-foreground">
-                    Recommended Filename (SEO):
+                    SEO Filename:
                   </span>
                   <Button
                     size="sm"
@@ -283,11 +382,8 @@ export function GmbPhotoSchedulerTab({
                 <code className="text-[11px] font-mono text-foreground block truncate">
                   {day.recommendedFilename}
                 </code>
-
-                <div className="flex items-center justify-between pt-1 border-t border-muted/60 text-[10px] text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Clock className="size-3" /> Best time: {day.recommendedTime}
-                  </span>
+                <div className="pt-1 border-t border-muted/60 text-[10px] text-muted-foreground flex items-center gap-1">
+                  <Clock className="size-3" /> Best time: {day.recommendedTime}
                 </div>
               </div>
             </Card>
@@ -295,12 +391,12 @@ export function GmbPhotoSchedulerTab({
         </div>
       </div>
 
-      {/* 4. Best Practices & Authenticity Guardrail */}
-      <Card className="p-5 border shadow-xs space-y-3">
+      {/* 4. Guidelines */}
+      <Card className="p-4 border shadow-xs space-y-2.5">
         <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
-          <ShieldCheck className="size-4 text-emerald-600" /> Photographic Authenticity &amp; Best Practices
+          <ShieldCheck className="size-4 text-emerald-600" /> Photo Guidelines
         </h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted-foreground">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-muted-foreground">
           {data.guidelines.map((g, i) => (
             <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-muted/20 border">
               <CheckCircle2 className="size-3.5 text-emerald-600 mt-0.5 shrink-0" />

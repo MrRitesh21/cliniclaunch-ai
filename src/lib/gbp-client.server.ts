@@ -182,8 +182,8 @@ export async function getGoogleOAuthConfig(): Promise<{
   if (!clientId || !clientSecret || !mapsApiKey) {
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: rows } = await supabaseAdmin
-        .from("system_settings" as any)
+      const { data: rawRows } = await (supabaseAdmin as any)
+        .from("system_settings")
         .select("key, value")
         .in("key", [
           "google_client_id",
@@ -191,6 +191,7 @@ export async function getGoogleOAuthConfig(): Promise<{
           "google_redirect_uri",
           "google_maps_api_key",
         ]);
+      const rows = rawRows as Array<{ key?: string; value?: string }> | null;
 
       if (rows && Array.isArray(rows)) {
         for (const r of rows) {

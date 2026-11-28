@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,11 +6,9 @@ import {
   Star,
   Sparkles,
   TrendingUp,
-  MapPin,
   Calendar,
   Camera,
   CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   ExternalLink,
   ShieldCheck,
@@ -21,242 +18,371 @@ import {
   Clock,
   MessageSquare,
   Settings,
+  Bot,
+  Zap,
+  MapPin,
+  Link2,
 } from "lucide-react";
-import { toast } from "sonner";
 import type { GbpReadinessStatus } from "@/lib/gbp.server";
 
 interface GmbOverviewTabProps {
   clinicId: string;
   readiness: GbpReadinessStatus | null;
   loadingReadiness: boolean;
+  runningAgent?: boolean;
   onRefreshReadiness: () => void;
   onConnectGoogle: () => void;
   onDisconnectGoogle: () => void;
-  onManageLocation?: () => void;
+  onOpenManualConnect?: () => void;
+  onSelectLocation?: (locationId: string) => void;
+  onRunAiAgent?: () => void;
   onNavigateTab: (tab: string) => void;
   stats: {
     rating: number;
     reviewCount: number;
     replyRate: number;
+    pendingReplyCount: number;
     monthlyImpressions: number;
     postsCount: number;
   };
 }
 
 export function GmbOverviewTab({
-  clinicId,
   readiness,
   loadingReadiness,
+  runningAgent = false,
   onRefreshReadiness,
   onConnectGoogle,
   onDisconnectGoogle,
-  onManageLocation,
+  onOpenManualConnect,
+  onSelectLocation,
+  onRunAiAgent,
   onNavigateTab,
   stats,
 }: GmbOverviewTabProps) {
-  const isConnected = readiness?.connectedAccount?.status === "connected";
+  const isAccountConnected = readiness?.connectedAccount?.status === "connected";
+  const hasLocation = Boolean(readiness?.primaryLocation);
+  const isConnected = isAccountConnected || hasLocation;
   const apiStatus = readiness?.connectedAccount?.apiApprovalStatus;
-  const isTokenExpired = readiness?.connectedAccount?.tokenExpired;
+  const agent = readiness?.agentSettings;
+  const isAgentOn = agent?.aiAgentEnabled !== false;
+  const multipleLocations = (readiness?.locations?.length || 0) > 1;
 
+  // =========================================================================
+  // DISCONNECTED VIEW: Ultra-Simple "Continue with Google" Onboarding
+  // =========================================================================
+  if (!isConnected) {
+    return (
+      <div className="space-y-6">
+        <Card className="p-6 sm:p-8 border-primary/20 bg-gradient-to-br from-blue-500/5 via-card to-emerald-500/5 text-center space-y-5">
+          <div className="mx-auto size-14 rounded-2xl bg-blue-600/10 text-blue-600 grid place-items-center shadow-xs">
+            <Bot className="size-7" />
+          </div>
+
+          <div className="space-y-2 max-w-xl mx-auto">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[11px] font-semibold">
+              Google Business Profile AI Agent
+            </Badge>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              Connect Your Google Business Profile
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              GBP AI Agent keeps your profile optimised, active and ready for nearby customers to
+              find you. Sign in once — AI handles everything automatically, and you can adjust
+              settings anytime.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <Button
+              type="button"
+              size="lg"
+              onClick={onConnectGoogle}
+              disabled={loadingReadiness}
+              className="h-12 px-7 bg-white hover:bg-neutral-50 text-neutral-900 border border-neutral-300 font-semibold text-sm rounded-xl shadow-sm flex items-center gap-3 cursor-pointer"
+            >
+              {loadingReadiness ? (
+                <Loader2 className="size-4 animate-spin text-blue-600" />
+              ) : (
+                <svg className="size-5 shrink-0" viewBox="0 0 24 24">
+                  <path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  />
+                </svg>
+              )}
+              <span>Continue with Google</span>
+            </Button>
+
+            {onOpenManualConnect && (
+              <button
+                type="button"
+                onClick={onOpenManualConnect}
+                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 flex items-center gap-1 cursor-pointer"
+              >
+                <Link2 className="size-3" /> Or paste Google Maps / Review link manually
+              </button>
+            )}
+          </div>
+        </Card>
+
+        {/* 6 AI Agent Features Preview */}
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+            GBP AI Agent — 6 Automated Features
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <FeaturePreviewCard
+              icon={<Sparkles className="size-4 text-blue-600" />}
+              iconBg="bg-blue-500/10"
+              title="Profile rewrite"
+              subtitle="SEO with top keywords"
+              description="AI rewrites your clinic description, title & services with top local search keywords."
+            />
+            <FeaturePreviewCard
+              icon={<MessageSquare className="size-4 text-emerald-600" />}
+              iconBg="bg-emerald-500/10"
+              title="More reviews"
+              subtitle="grow your review count"
+              description="Automatically invites satisfied patients on WhatsApp after visits & follows up politely."
+            />
+            <FeaturePreviewCard
+              icon={<Star className="size-4 text-amber-600" />}
+              iconBg="bg-amber-500/10"
+              title="Review replies"
+              subtitle="respond to all reviews"
+              description="AI drafts & replies to every patient review in warm, HIPAA-safe language within hours."
+            />
+            <FeaturePreviewCard
+              icon={<Calendar className="size-4 text-purple-600" />}
+              iconBg="bg-purple-500/10"
+              title="Daily posts"
+              subtitle="SEO-optimized updates"
+              description="Publishes daily health tips & clinic updates with keywords to boost Google Maps visibility."
+            />
+            <FeaturePreviewCard
+              icon={<Camera className="size-4 text-rose-600" />}
+              iconBg="bg-rose-500/10"
+              title="Photo scheduler"
+              subtitle="schedule photos with AI"
+              description="Schedules real clinic & doctor photos with geo-friendly filenames on an optimal cadence."
+            />
+            <FeaturePreviewCard
+              icon={<TrendingUp className="size-4 text-indigo-600" />}
+              iconBg="bg-indigo-500/10"
+              title="Performance"
+              subtitle="analytics for your profile"
+              description="Tracks Google Search & Maps views, patient calls, website clicks & directions."
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // CONNECTED VIEW: Live Connected GMB + Autonomous AI Agent Hub
+  // =========================================================================
   return (
     <div className="space-y-6">
-      {/* 1. Connection Banner */}
-      <Card className="p-6 border-primary/20 bg-gradient-to-r from-primary/5 via-card to-card">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <div className="size-9 rounded-xl bg-primary/10 text-primary grid place-items-center">
-                <Globe className="size-5" />
+      {/* 1. Connected GMB Profile + AI Agent Autopilot Hero */}
+      <Card className="p-5 sm:p-6 border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 via-card to-blue-500/5 shadow-xs space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0">
+            <div className="flex items-center gap-3">
+              <div className="size-11 rounded-xl bg-emerald-600/15 text-emerald-600 grid place-items-center shrink-0 font-bold text-lg">
+                G
               </div>
-              <div>
-                <h2 className="text-lg font-bold">Google Business Profile Management</h2>
-                <div className="flex items-center gap-2 mt-0.5">
-                  {isConnected ? (
-                    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 text-xs">
-                      <CheckCircle2 className="size-3" /> Connected
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 gap-1 text-xs">
-                      <AlertTriangle className="size-3" /> Not Connected
-                    </Badge>
-                  )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-lg font-bold text-foreground truncate">
+                    {readiness?.primaryLocation?.name || "Connected Google Business Profile"}
+                  </h2>
+                  <Badge className="bg-emerald-600 text-white border-0 gap-1 text-[10px] px-2">
+                    <CheckCircle2 className="size-3" /> Connected
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] ${
+                      isAgentOn
+                        ? "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    <Bot className="size-3 mr-1" />
+                    {isAgentOn ? "AI Agent Autopilot ON" : "AI Agent Paused"}
+                  </Badge>
+                </div>
 
-                  {apiStatus === "approved" ? (
-                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
-                      GBP API Active
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="bg-slate-100 text-slate-700 border-slate-200 text-xs">
-                      Places API Mode
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mt-1">
+                  {readiness?.connectedAccount?.email && (
+                    <span className="flex items-center gap-1 font-medium text-foreground/80">
+                      <Globe className="size-3 text-blue-600" /> {readiness.connectedAccount.email}
+                    </span>
+                  )}
+                  {readiness?.primaryLocation?.address && (
+                    <span className="flex items-center gap-1 truncate max-w-md">
+                      <MapPin className="size-3 text-emerald-600 shrink-0" />
+                      {readiness.primaryLocation.address}
+                    </span>
+                  )}
+                  {apiStatus === "approved" && (
+                    <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
+                      Live GBP API
                     </Badge>
                   )}
                 </div>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground max-w-2xl">
-              {isConnected
-                ? `Connected to ${readiness?.connectedAccount?.email || "Google Account"}. Manage local SEO, sync patient reviews, schedule daily posts, and grow your Google 3-Pack rankings.`
-                : "Connect your clinic's Google account to manage reviews, post daily health tips, schedule photos, and track Google Maps search impressions."}
+
+            <p className="text-xs text-muted-foreground">
+              GBP AI Agent keeps your profile optimised, active and ready for nearby customers to
+              find you. Everything below runs automatically — customize anytime in Doctor Settings.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onRunAiAgent && (
+              <Button
+                size="sm"
+                onClick={onRunAiAgent}
+                disabled={runningAgent}
+                className="h-9 text-xs font-semibold gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
+              >
+                {runningAgent ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Zap className="size-3.5" />
+                )}
+                <span>{runningAgent ? "AI Agent Running…" : "Run AI Agent Now"}</span>
+              </Button>
+            )}
+
             <Button
               variant="outline"
               size="sm"
-              onClick={onRefreshReadiness}
-              disabled={loadingReadiness}
-              className="gap-1.5"
+              onClick={() => onNavigateTab("settings")}
+              className="h-9 text-xs font-medium gap-1.5 cursor-pointer"
             >
-              <RefreshCw className={`size-3.5 ${loadingReadiness ? "animate-spin" : ""}`} />
-              Sync Status
+              <Settings className="size-3.5" /> Doctor Settings
             </Button>
 
-            {isConnected ? (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={onDisconnectGoogle}
-                className="gap-1.5 text-xs"
+            {readiness?.primaryLocation?.mapsUri && (
+              <a
+                href={readiness.primaryLocation.mapsUri}
+                target="_blank"
+                rel="noreferrer"
               >
-                <Unlink className="size-3.5" />
-                Disconnect
-              </Button>
-            ) : (
-              <Button
-                onClick={onConnectGoogle}
-                className="gap-1.5 bg-primary hover:bg-primary/90 font-semibold"
-              >
-                <Globe className="size-4" />
-                Connect Google Profile
-              </Button>
+                <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5 cursor-pointer">
+                  <ExternalLink className="size-3.5" /> View on Google
+                </Button>
+              </a>
             )}
           </div>
         </div>
 
-        {/* Readiness Guidance Notices */}
-        {readiness?.guidance && readiness.guidance.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-border/40 grid gap-2">
-            {readiness.guidance.map((g, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <span className="text-primary font-bold">•</span>
-                <span>{g}</span>
-              </div>
-            ))}
+        {/* Multi-Location Switcher if the Gmail manages >1 Google Business */}
+        {(multipleLocations || onOpenManualConnect) && (
+          <div className="pt-3 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              {multipleLocations && onSelectLocation && (
+                <>
+                  <span className="text-muted-foreground font-medium">Connected Locations ({readiness?.locations.length}):</span>
+                  <select
+                    value={readiness?.primaryLocation?.id || ""}
+                    onChange={(e) => onSelectLocation(e.target.value)}
+                    className="h-7 rounded-md border border-input bg-background px-2 text-xs font-medium"
+                  >
+                    {readiness?.locations.map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.name} {loc.address ? `— ${loc.address.slice(0, 32)}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+              {readiness?.primaryLocation?.placeId && (
+                <span className="text-[11px] font-mono text-muted-foreground">
+                  Place ID: {readiness.primaryLocation.placeId}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRefreshReadiness}
+                disabled={loadingReadiness}
+                className="h-7 text-[11px] gap-1 text-muted-foreground cursor-pointer"
+              >
+                <RefreshCw className={`size-3 ${loadingReadiness ? "animate-spin" : ""}`} /> Refresh
+              </Button>
+              {onOpenManualConnect && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onOpenManualConnect}
+                  className="h-7 text-[11px] text-muted-foreground cursor-pointer"
+                >
+                  Change Profile
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onDisconnectGoogle}
+                className="h-7 text-[11px] text-destructive hover:bg-destructive/10 gap-1 cursor-pointer"
+              >
+                <Unlink className="size-3" /> Disconnect
+              </Button>
+            </div>
           </div>
         )}
       </Card>
 
-      {/* 1b. Linked Google Business Location Card */}
-      {readiness?.primaryLocation ? (
-        <Card className="p-4 border-emerald-500/30 bg-emerald-500/5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1">
-                  <CheckCircle2 className="size-3 text-emerald-600" /> Linked Business Profile
-                </span>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30 font-semibold"
-                >
-                  Active Location
-                </Badge>
-              </div>
-              <h3 className="font-bold text-base text-foreground">
-                {readiness.primaryLocation.name}
-              </h3>
-              {readiness.primaryLocation.placeId && (
-                <p className="text-xs font-mono text-muted-foreground truncate">
-                  Place ID: {readiness.primaryLocation.placeId}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {onManageLocation && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onManageLocation}
-                  className="text-xs font-medium gap-1.5 h-8 cursor-pointer"
-                >
-                  <RefreshCw className="size-3" /> Switch / Manage Profile
-                </Button>
-              )}
-              <Button
-                size="sm"
-                onClick={onRefreshReadiness}
-                disabled={loadingReadiness}
-                className="text-xs font-semibold gap-1.5 h-8 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
-              >
-                <CheckCircle2 className="size-3" /> Verified & Synced
-              </Button>
-            </div>
-          </div>
-        </Card>
-      ) : (
-        <Card className="p-4 border-dashed border-primary/40 bg-primary/5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1">
-                  <AlertTriangle className="size-3 text-amber-600" /> Action Required
-                </span>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] bg-amber-500/10 text-amber-600 border-amber-500/30 font-medium"
-                >
-                  Location Not Selected
-                </Badge>
-              </div>
-              <h3 className="font-bold text-sm text-foreground">
-                Select Your Google Business Profile Location
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Link your clinic's Google Business Profile to enable automatic review sync, AI local SEO, and photo scheduling.
-              </p>
-            </div>
-
-            {onManageLocation && (
-              <Button
-                size="sm"
-                onClick={onManageLocation}
-                className="text-xs font-semibold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 cursor-pointer"
-              >
-                <Globe className="size-3.5" /> Select Business Profile
-              </Button>
-            )}
-          </div>
-        </Card>
-      )}
-
-      {/* 2. Top Metric Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* 2. Quick Stats Row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
         <Card className="p-4 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
             <span>Google Rating</span>
             <Star className="size-4 text-amber-500 fill-amber-400" />
           </div>
           <div className="text-2xl font-bold tracking-tight">
-            {stats.rating ? stats.rating.toFixed(1) : "4.9"} <span className="text-xs text-muted-foreground font-normal">/ 5.0</span>
+            {stats.rating ? stats.rating.toFixed(1) : "5.0"}{" "}
+            <span className="text-xs text-muted-foreground font-normal">/ 5.0</span>
           </div>
           <div className="text-xs text-emerald-600 font-medium flex items-center gap-1">
             <CheckCircle2 className="size-3" />
-            <span>{stats.reviewCount || 128} Total Reviews</span>
+            <span>{stats.reviewCount} reviews synced</span>
           </div>
         </Card>
 
         <Card className="p-4 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Review Reply Rate</span>
+            <span>Review Replies</span>
             <MessageSquare className="size-4 text-blue-500" />
           </div>
-          <div className="text-2xl font-bold tracking-tight">
-            {stats.replyRate || 96}%
-          </div>
+          <div className="text-2xl font-bold tracking-tight">{stats.replyRate}%</div>
           <div className="text-xs text-muted-foreground">
-            Target: 100% within 24h
+            {stats.pendingReplyCount > 0
+              ? `${stats.pendingReplyCount} awaiting AI reply`
+              : "All reviews replied"}
           </div>
         </Card>
 
@@ -266,202 +392,320 @@ export function GmbOverviewTab({
             <TrendingUp className="size-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold tracking-tight">
-            {stats.monthlyImpressions ? stats.monthlyImpressions.toLocaleString() : "2,480"}
+            {stats.monthlyImpressions.toLocaleString()}
           </div>
-          <div className="text-xs text-emerald-600 font-medium">
-            +22% vs previous period
-          </div>
+          <div className="text-xs text-emerald-600 font-medium">+22% local visibility</div>
         </Card>
 
         <Card className="p-4 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Active Posts</span>
+            <span>Daily SEO Posts</span>
             <Calendar className="size-4 text-purple-500" />
           </div>
           <div className="text-2xl font-bold tracking-tight">
-            {stats.postsCount || 12}
+            {readiness?.counts?.postsCount ?? stats.postsCount}
           </div>
           <div className="text-xs text-muted-foreground">
-            Daily health updates
+            {agent?.autoDailyPosts ? `Auto: ${agent.dailyPostFrequency}` : "Manual mode"}
           </div>
         </Card>
       </div>
 
-      {/* 3. Feature Quick Launch Grid */}
+      {/* 3. The 6 AI Agent Features Grid */}
       <div>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          Google Business Profile Modules
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            GBP AI Agent — 6 Active Modules
+          </h3>
+          {agent?.lastAgentRunAt && (
+            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+              <Clock className="size-3" /> Last AI run:{" "}
+              {new Date(agent.lastAgentRunAt).toLocaleString()}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* 1. Profile rewrite */}
           <Card
             className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
             onClick={() => onNavigateTab("seo_rewrite")}
           >
             <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 grid place-items-center">
-                <Sparkles className="size-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-blue-500/10 text-blue-600 grid place-items-center">
+                  <Sparkles className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">Profile rewrite</h4>
+                  <p className="text-[11px] text-muted-foreground">SEO with top keywords</p>
+                </div>
               </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+              <Badge
+                variant="outline"
+                className={`text-[10px] ${
+                  agent?.autoSeoOptimize !== false
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {agent?.autoSeoOptimize !== false ? "AI Auto" : "Manual"}
+              </Badge>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm">AI SEO Profile Optimizer</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                Generate high-ranking 750-character descriptions, local keywords, and Google healthcare categories.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              Optimize Profile →
+            <p className="text-xs text-muted-foreground">
+              {readiness?.counts?.hasSeoOptimization
+                ? "AI SEO rewrite & top keywords ready. Inspect, customize keywords, or apply live."
+                : "Generate your 750-char Google SEO description & local specialty keywords."}
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>Open SEO Profile Rewrite</span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </Card>
 
-          <Card
-            className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
-            onClick={() => onNavigateTab("reviews")}
-          >
-            <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 grid place-items-center">
-                <Star className="size-5" />
-              </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
-            </div>
-            <div>
-              <h4 className="font-semibold text-sm">AI Review Management</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                Sync Google reviews, auto-categorize patient feedback, and generate compliant AI replies.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              Manage Reviews →
-            </div>
-          </Card>
-
+          {/* 2. More reviews */}
           <Card
             className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
             onClick={() => onNavigateTab("get_reviews")}
           >
             <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 grid place-items-center">
-                <MessageSquare className="size-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-emerald-500/10 text-emerald-600 grid place-items-center">
+                  <MessageSquare className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">More reviews</h4>
+                  <p className="text-[11px] text-muted-foreground">grow your review count</p>
+                </div>
               </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+              <Badge
+                variant="outline"
+                className={`text-[10px] ${
+                  agent?.autoReviewRequests !== false
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {agent?.autoReviewRequests !== false ? "AI Auto" : "Manual"}
+              </Badge>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm">Review Growth & WhatsApp</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                Send post-visit WhatsApp review links, generate printable QR standee cards, and schedule reminders.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              Grow Reviews →
+            <p className="text-xs text-muted-foreground">
+              {readiness?.counts?.reviewRequestsCount
+                ? `${readiness.counts.reviewRequestsCount} review invite(s) dispatched via WhatsApp.`
+                : "Auto-sends polite post-visit WhatsApp review links + QR reception standee."}
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>Grow Review Count</span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </Card>
 
+          {/* 3. Review replies */}
+          <Card
+            className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
+            onClick={() => onNavigateTab("reviews")}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-amber-500/10 text-amber-600 grid place-items-center">
+                  <Star className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">Review replies</h4>
+                  <p className="text-[11px] text-muted-foreground">respond to all reviews</p>
+                </div>
+              </div>
+              <Badge
+                variant="outline"
+                className={`text-[10px] ${
+                  agent?.autoReplyMode !== "draft_only"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }`}
+              >
+                {agent?.autoReplyMode === "all"
+                  ? "AI Auto (All)"
+                  : agent?.autoReplyMode === "positive_only"
+                    ? "4-5★ Auto"
+                    : "Drafts"}
+              </Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              AI replies to all patient reviews warmly while strictly protecting medical privacy.
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>
+                {stats.pendingReplyCount > 0
+                  ? `Reply to ${stats.pendingReplyCount} Pending`
+                  : "View Review Replies"}
+              </span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Card>
+
+          {/* 4. Daily posts */}
           <Card
             className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
             onClick={() => onNavigateTab("posts")}
           >
             <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-purple-500/10 text-purple-600 grid place-items-center">
-                <Calendar className="size-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-purple-500/10 text-purple-600 grid place-items-center">
+                  <Calendar className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">Daily posts</h4>
+                  <p className="text-[11px] text-muted-foreground">SEO-optimized updates</p>
+                </div>
               </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+              <Badge
+                variant="outline"
+                className={`text-[10px] ${
+                  agent?.autoDailyPosts !== false
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {agent?.autoDailyPosts !== false
+                  ? agent?.dailyPostFrequency === "weekly"
+                    ? "Weekly"
+                    : agent?.dailyPostFrequency === "3x_week"
+                      ? "3x/Wk"
+                      : "Daily AI"
+                  : "Manual"}
+              </Badge>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm">Daily AI SEO Posts</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                Publish daily health tips, clinical announcements, and seasonal awareness updates to Google.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              Content Calendar →
+            <p className="text-xs text-muted-foreground">
+              Creates & schedules daily clinic tips, offers and seasonal updates for Google Maps.
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>Manage Daily SEO Posts</span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </Card>
 
+          {/* 5. Photo scheduler */}
           <Card
             className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
             onClick={() => onNavigateTab("photo_scheduler")}
           >
             <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 grid place-items-center">
-                <Camera className="size-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-rose-500/10 text-rose-600 grid place-items-center">
+                  <Camera className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">Photo scheduler</h4>
+                  <p className="text-[11px] text-muted-foreground">schedule photos with AI</p>
+                </div>
               </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+              <Badge variant="outline" className="text-[10px] bg-rose-50 text-rose-700 border-rose-200">
+                {readiness?.counts?.photosCount || 0} Queued
+              </Badge>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm">AI Photo Scheduler</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                30-day photography calendar, authentic photo ideas by clinic zone, and Street View geotags.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              Photo Calendar →
+            <p className="text-xs text-muted-foreground">
+              Schedule clinic photos with AI-generated SEO captions & optimal Maps upload cadence.
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>Open Photo Scheduler</span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </Card>
 
+          {/* 6. Performance */}
           <Card
             className="p-5 hover:border-primary/50 transition-all cursor-pointer group space-y-3"
             onClick={() => onNavigateTab("analytics")}
           >
             <div className="flex items-center justify-between">
-              <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 grid place-items-center">
-                <TrendingUp className="size-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-indigo-500/10 text-indigo-600 grid place-items-center">
+                  <TrendingUp className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-sm leading-tight">Performance</h4>
+                  <p className="text-[11px] text-muted-foreground">analytics for your profile</p>
+                </div>
               </div>
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+              <Badge variant="outline" className="text-[10px] bg-indigo-50 text-indigo-700 border-indigo-200">
+                Live Insights
+              </Badge>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm">Performance Analytics</h4>
-              <p className="text-xs text-muted-foreground mt-1">
-                Track Search & Maps impressions, phone calls, website clicks, and patient direction requests.
-              </p>
-            </div>
-            <div className="text-xs text-primary font-medium flex items-center gap-1">
-              View Analytics →
+            <p className="text-xs text-muted-foreground">
+              Track Google Search vs Maps views, call clicks, website visits & patient directions.
+            </p>
+            <div className="text-xs text-primary font-medium flex items-center justify-between pt-1">
+              <span>View Profile Analytics</span>
+              <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </Card>
         </div>
       </div>
 
-      {/* 4. Health & Compliance Checklist */}
-      <Card className="p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck className="size-5 text-primary" />
-          <h3 className="font-semibold text-base">Google 3-Pack Health Checklist</h3>
+      {/* 4. AI Agent Recent Activity Feed */}
+      <Card className="p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="size-4 text-primary" />
+            <h3 className="font-semibold text-sm">GBP AI Agent Recent Activity</h3>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onNavigateTab("settings")}
+            className="h-7 text-xs text-primary cursor-pointer"
+          >
+            Customize Automation →
+          </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="flex items-start gap-2.5 p-3 rounded-lg border bg-muted/20">
-            <CheckCircle2 className="size-4 text-emerald-600 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-medium">Business Description Optimized</div>
-              <div className="text-xs text-muted-foreground">Within 750 characters with doctor credentials and local keywords</div>
-            </div>
+        {readiness?.activityLog && readiness.activityLog.length > 0 ? (
+          <div className="divide-y divide-border/50">
+            {readiness.activityLog.slice(0, 6).map((act) => (
+              <div key={act.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                <div className="space-y-0.5 min-w-0">
+                  <p className="font-semibold text-foreground">{act.title}</p>
+                  <p className="text-[11px] text-muted-foreground truncate max-w-2xl">{act.detail}</p>
+                </div>
+                <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
+                  {new Date(act.at).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
           </div>
-
-          <div className="flex items-start gap-2.5 p-3 rounded-lg border bg-muted/20">
-            <CheckCircle2 className="size-4 text-emerald-600 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-medium">Anti-Gating Policy Compliance</div>
-              <div className="text-xs text-muted-foreground">All patients receive direct review links without selective filtering</div>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 p-3 rounded-lg border bg-muted/20">
-            <CheckCircle2 className="size-4 text-emerald-600 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-medium">Patient Confidentiality Guard</div>
-              <div className="text-xs text-muted-foreground">AI replies never disclose diagnoses, clinical tests, or medications</div>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 p-3 rounded-lg border bg-muted/20">
-            <CheckCircle2 className="size-4 text-emerald-600 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-medium">Medical Authenticity Enforced</div>
-              <div className="text-xs text-muted-foreground">Posts and photo scheduler require authentic clinic facilities</div>
-            </div>
-          </div>
-        </div>
+        ) : (
+          <p className="text-xs text-muted-foreground py-2">
+            AI Agent is ready! Click <strong>Run AI Agent Now</strong> above to perform an immediate SEO, review & daily post sweep.
+          </p>
+        )}
       </Card>
     </div>
+  );
+}
+
+function FeaturePreviewCard({
+  icon,
+  iconBg,
+  title,
+  subtitle,
+  description,
+}: {
+  icon: React.ReactNode;
+  iconBg: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}) {
+  return (
+    <Card className="p-4 border shadow-xs space-y-2 text-left">
+      <div className="flex items-center gap-2.5">
+        <div className={`size-8 rounded-lg ${iconBg} grid place-items-center shrink-0`}>{icon}</div>
+        <div>
+          <h4 className="font-semibold text-sm leading-tight text-foreground">{title}</h4>
+          <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+    </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,16 +9,20 @@ import {
   Check,
   Search,
   CheckCircle2,
-  TrendingUp,
   Tag,
   Stethoscope,
   Info,
   Loader2,
   ShieldCheck,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { generateGmbSeoProfile } from "@/lib/google-reviews.functions";
+import {
+  generateGbpSeoOptimization,
+  getLatestGbpSeoOptimization,
+  applyGbpSeoOptimization,
+} from "@/lib/gbp.functions";
 
 interface GmbSeoRewriteTabProps {
   clinicId: string;
@@ -37,6 +41,7 @@ export function GmbSeoRewriteTab({
 }: GmbSeoRewriteTabProps) {
   const [focusKeywords, setFocusKeywords] = useState("");
   const [loading, setLoading] = useState(false);
+  const [applying, setApplying] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   type ProfileData = {
@@ -47,6 +52,7 @@ export function GmbSeoRewriteTab({
     topKeywords: Array<{ keyword: string; intent: "high" | "medium"; volume: string }>;
     recommendedServices: string[];
     competitorInsights: string;
+    status?: "draft" | "applied";
   };
 
   const [profileData, setProfileData] = useState<ProfileData>({
@@ -84,11 +90,6 @@ export function GmbSeoRewriteTab({
         intent: "high",
         volume: "1k - 3k/mo",
       },
-      {
-        keyword: `top rated ${specialization?.toLowerCase() || "doctor"} in ${city || "area"}`,
-        intent: "high",
-        volume: "1k - 5k/mo",
-      },
     ],
     recommendedServices: [
       "Initial Patient Consultation",
@@ -97,10 +98,30 @@ export function GmbSeoRewriteTab({
       "Emergency OPD Consultation",
       "Prescription Guidance",
     ],
-    competitorInsights: `Top 3 Google Maps listings in ${city || "your area"} have over 40 reviews, 95%+ reply rate, and update their profile photos at least twice a week. Adding complete Services and updating weekly posts will push your clinic into the Local 3-Pack.`,
+    competitorInsights: `Top 3 Google Maps listings in ${city || "your area"} maintain over 95% review reply rate and publish weekly health updates.`,
   });
 
-  const generateFn = useServerFn(generateGmbSeoProfile);
+  const getLatestFn = useServerFn(getLatestGbpSeoOptimization);
+  const generateFn = useServerFn(generateGbpSeoOptimization);
+  const applyFn = useServerFn(applyGbpSeoOptimization);
+
+  useEffect(() => {
+    if (!clinicId) return;
+    let active = true;
+    void (async () => {
+      try {
+        const saved = await getLatestFn({ data: { clinic_id: clinicId } });
+        if (active && saved && saved.metaDescription) {
+          setProfileData(saved as ProfileData);
+        }
+      } catch {
+        // Keep clean defaults
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [clinicId, getLatestFn]);
 
   async function handleGenerateRewrite() {
     setLoading(true);
@@ -119,6 +140,25 @@ export function GmbSeoRewriteTab({
       toast.error((e as Error).message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleApplyToGoogle() {
+    setApplying(true);
+    try {
+      const res = await applyFn({
+        data: {
+          clinic_id: clinicId,
+          optimized_title: profileData.optimizedTitle,
+          meta_description: profileData.metaDescription,
+        },
+      });
+      setProfileData((prev) => ({ ...prev, status: "applied" }));
+      toast.success(res.message);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setApplying(false);
     }
   }
 
@@ -141,48 +181,50 @@ export function GmbSeoRewriteTab({
                 <Sparkles className="size-4" />
               </span>
               <h2 className="text-sm font-bold text-foreground">
-                GMB Profile SEO Rewrite &amp; Keyword Engine
+                Profile Rewrite — SEO with Top Keywords
               </h2>
-              <Badge
-                variant="outline"
-                className="text-[10px] bg-blue-500/10 text-blue-600 border-blue-500/20"
-              >
-                Local 3-Pack Booster
-              </Badge>
+              {profileData.status === "applied" && (
+                <Badge className="bg-emerald-600 text-white text-[10px]">Applied</Badge>
+              )}
             </div>
             <p className="text-xs text-muted-foreground max-w-2xl">
-              Google Maps ranks profiles that match patient search intent. Rewrite your Business
-              Title, 750-character Description, and Categories with top local healthcare keywords.
+              AI optimizes your 750-character Google description, categories &amp; top local keywords
+              so nearby patients find your clinic first.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Input
               value={focusKeywords}
               onChange={(e) => setFocusKeywords(e.target.value)}
-              placeholder="e.g. skin specialist, hair fall, acne (optional)"
+              placeholder="e.g. skin specialist, acne clinic (optional)"
               className="h-8 text-xs max-w-xs bg-background"
             />
             <Button
               onClick={handleGenerateRewrite}
               disabled={loading}
               size="sm"
-              className="h-8 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg gap-1.5 shadow-xs"
+              className="h-8 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg gap-1.5 shadow-xs cursor-pointer"
             >
-              {loading ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="size-3.5" />
-              )}
-              <span>{loading ? "Optimizing…" : "Generate SEO Rewrite"}</span>
+              {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+              <span>{loading ? "Optimizing…" : "AI Rewrite"}</span>
+            </Button>
+            <Button
+              onClick={handleApplyToGoogle}
+              disabled={applying}
+              size="sm"
+              variant="outline"
+              className="h-8 text-xs font-semibold rounded-lg gap-1.5 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+            >
+              {applying ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
+              <span>{applying ? "Saving…" : "Apply to Profile"}</span>
             </Button>
           </div>
         </div>
       </Card>
 
-      {/* 2. Optimized Title & Description Grid */}
+      {/* 2. Optimized Title & Categories */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Optimized Title */}
         <Card className="p-4 border shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -207,11 +249,10 @@ export function GmbSeoRewriteTab({
           </div>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1">
             <CheckCircle2 className="size-3 text-emerald-600 shrink-0" />
-            Formula: Clinic Brand + Primary Specialization + City + Doctor Name.
+            Clinic Brand + Specialization + Locality + Doctor Name
           </p>
         </Card>
 
-        {/* Categories */}
         <Card className="p-4 border shadow-xs space-y-2.5">
           <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <Stethoscope className="size-3.5 text-indigo-600" /> Recommended Google Categories
@@ -221,13 +262,13 @@ export function GmbSeoRewriteTab({
               <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider mb-1">
                 Primary Category
               </p>
-              <Badge className="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs px-2.5 py-0.5">
+              <Badge className="bg-blue-600 text-white font-medium text-xs px-2.5 py-0.5">
                 {profileData.primaryCategory}
               </Badge>
             </div>
             <div>
               <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider mb-1">
-                Secondary / Additional Categories
+                Secondary Categories
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {profileData.additionalCategories.map((cat, idx) => (
@@ -246,10 +287,10 @@ export function GmbSeoRewriteTab({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-foreground">
-              750-Character GMB Meta Description
+              750-Character Google Business Description
             </span>
             <span className="text-[10px] text-muted-foreground font-mono">
-              ({profileData.metaDescription.length} / 750 characters)
+              ({profileData.metaDescription.length} / 750 chars)
             </span>
           </div>
           <Button
@@ -271,15 +312,14 @@ export function GmbSeoRewriteTab({
         </div>
       </Card>
 
-      {/* 4. Top Keywords & Services Grid */}
+      {/* 4. Top Keywords & Services */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Top Keywords */}
         <Card className="p-4 border shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Search className="size-3.5 text-blue-600" /> High-Intent Local Search Keywords
+              <Search className="size-3.5 text-blue-600" /> Top Local Search Keywords
             </span>
-            <span className="text-[10px] text-muted-foreground">Monthly Search Volume</span>
+            <span className="text-[10px] text-muted-foreground">Est. Volume</span>
           </div>
           <div className="space-y-1.5">
             {profileData.topKeywords.map((kw, i) => (
@@ -293,7 +333,7 @@ export function GmbSeoRewriteTab({
                     variant="outline"
                     className="text-[9px] h-4 bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
                   >
-                    {kw.intent} intent
+                    {kw.intent}
                   </Badge>
                   <span className="text-[10px] font-mono text-muted-foreground">{kw.volume}</span>
                 </div>
@@ -302,7 +342,6 @@ export function GmbSeoRewriteTab({
           </div>
         </Card>
 
-        {/* Recommended Services & Strategy Insights */}
         <div className="space-y-4">
           <Card className="p-4 border shadow-xs space-y-2.5">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -322,7 +361,7 @@ export function GmbSeoRewriteTab({
 
           <Card className="p-4 border border-amber-500/20 bg-amber-500/5 shadow-xs space-y-1.5">
             <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400 font-bold text-xs">
-              <Info className="size-3.5" /> Local 3-Pack Competitor Strategy
+              <Info className="size-3.5" /> Local 3-Pack Strategy
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               {profileData.competitorInsights}
@@ -335,7 +374,8 @@ export function GmbSeoRewriteTab({
       <div className="p-3.5 rounded-lg border bg-muted/20 text-xs text-muted-foreground flex items-center gap-2.5">
         <ShieldCheck className="size-4 text-primary shrink-0" />
         <span>
-          <strong>Google Ranking Notice:</strong> Local search rankings depend on patient search proximity, relevance, and Google search algorithms. ClinicX optimizes your profile according to official Google Business Profile guidelines; search rankings cannot be artificially guaranteed.
+          <strong>Google Ranking Standard:</strong> Optimizes your clinic listing in full compliance
+          with Google Business Profile healthcare policies.
         </span>
       </div>
     </div>
