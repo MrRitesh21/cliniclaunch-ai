@@ -1,9 +1,8 @@
--- GBP module hardening. Additive and idempotent: safe to run on top of
--- 20261117000000_google_business_profile_management.sql.
+-- GBP module hardening. Self-contained and idempotent: safe to run whether or not
+-- 20261117000000_google_business_profile_management.sql was already applied.
 --
--- Reviewed & adapted for ClinicX real schema:
+-- Adapted for ClinicX real schema:
 --   * organization_members(organization_id, user_id)
---   * public.is_org_member(organization_id, auth.uid())
 --   * gbp_accounts, gbp_posts, gbp_locations, review_requests use `organization_id`
 
 -- 0. Membership helper scoped to ClinicX's real organization_members(organization_id, user_id).
@@ -15,27 +14,123 @@ $$;
 revoke all on function public.gbp_user_org_ids() from public, anon;
 grant execute on function public.gbp_user_org_ids() to authenticated, service_role;
 
--- 1. Accounts: hardened token columns & status constraint on ClinicX schema.
+-- 1. Accounts: ensure table exists + hardened token columns & status constraint.
+create table if not exists public.gbp_accounts (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  clinic_id uuid references public.clinics(id) on delete cascade,
+  google_account_id text,
+  google_account_name text,
+  account_email text,
+  google_sub text,
+  google_email text,
+  access_token text,
+  refresh_token_encrypted text,
+  refresh_token_enc text,
+  access_token_enc text,
+  token_expires_at timestamptz,
+  access_token_expires_at timestamptz,
+  scopes text[] not null default '{}',
+  status text not null default 'connected',
+  api_approval_status text not null default 'pending_approval',
+  last_error text,
+  last_error_code text,
+  last_error_at timestamptz,
+  metadata jsonb default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.gbp_accounts
+  add column if not exists clinic_id uuid references public.clinics(id) on delete cascade,
+  add column if not exists google_account_id text,
+  add column if not exists google_account_name text,
+  add column if not exists account_email text,
   add column if not exists google_sub text,
   add column if not exists google_email text,
   add column if not exists refresh_token_enc text,
   add column if not exists access_token_enc text,
   add column if not exists access_token_expires_at timestamptz,
   add column if not exists scopes text[] not null default '{}',
+  add column if not exists api_approval_status text not null default 'pending_approval',
+  add column if not exists last_error text,
   add column if not exists last_error_code text,
   add column if not exists last_error_at timestamptz,
+  add column if not exists metadata jsonb default '{}'::jsonb,
   add column if not exists updated_at timestamptz not null default now();
 
 alter table public.gbp_accounts drop constraint if exists gbp_accounts_status_check;
 alter table public.gbp_accounts add constraint gbp_accounts_status_check
   check (status in ('connected','reauth_required','pending_approval','disconnected','expired','error'));
 
+create index if not exists gbp_accounts_org_idx on public.gbp_accounts(organization_id, clinic_id);
 -- One Google identity per clinic organization: store.ts upsert relies on this.
 create unique index if not exists gbp_accounts_org_sub_uidx
   on public.gbp_accounts (organization_id, google_sub);
 
--- 2. Scheduled posts: claim columns + queue index + atomic SKIP LOCKED claim RPC.
+-- 1b. Locations: ensure base table exists before gbp_metrics_daily FK references it.
+create table if not exists public.gbp_locations (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  clinic_id uuid references public.clinics(id) on delete cascade,
+  account_id uuid references public.gbp_accounts(id) on delete set null,
+  google_location_id text not null,
+  place_id text,
+  location_name text not null,
+  store_code text,
+  address jsonb default '{}'::jsonb,
+  phone_numbers text[] default '{}'::text[],
+  website_uri text,
+  primary_category jsonb default '{}'::jsonb,
+  additional_categories jsonb default '[]'::jsonb,
+  regular_hours jsonb default '{}'::jsonb,
+  profile jsonb default '{}'::jsonb,
+  metadata jsonb default '{}'::jsonb,
+  is_primary boolean not null default true,
+  sync_status text not null default 'synced',
+  last_synced_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists gbp_locations_org_idx on public.gbp_locations(organization_id, clinic_id);
+create index if not exists gbp_locations_place_idx on public.gbp_locations(place_id);
+
+-- 2. Scheduled posts: ensure table exists + claim columns + queue index + atomic SKIP LOCKED claim RPC.
+create table if not exists public.gbp_posts (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  clinic_id uuid references public.clinics(id) on delete cascade,
+  location_id uuid references public.gbp_locations(id) on delete set null,
+  post_type text not null default 'STANDARD',
+  topic_type text not null default 'STANDARD',
+  title text,
+  summary text not null default '',
+  call_to_action jsonb default '{}'::jsonb,
+  cta_type text,
+  cta_url text,
+  event_data jsonb default '{}'::jsonb,
+  offer_data jsonb default '{}'::jsonb,
+  media_urls text[] default '{}'::text[],
+  hashtags text[] default '{}'::text[],
+  scheduled_at timestamptz,
+  published_at timestamptz,
+  gbp_post_id text,
+  google_post_name text,
+  status text not null default 'draft',
+  error_message text,
+  last_error_code text,
+  retry_count int not null default 0,
+  attempts int not null default 0,
+  claimed_at timestamptz,
+  auto_publish boolean not null default true,
+  account_id uuid references public.gbp_accounts(id) on delete set null,
+  account_name text,
+  location_name text,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.gbp_posts
   add column if not exists account_id uuid references public.gbp_accounts(id) on delete set null,
   add column if not exists account_name text,        -- "accounts/123"
@@ -43,6 +138,10 @@ alter table public.gbp_posts
   add column if not exists topic_type text not null default 'STANDARD',
   add column if not exists cta_type text,
   add column if not exists cta_url text,
+  add column if not exists scheduled_at timestamptz,
+  add column if not exists published_at timestamptz,
+  add column if not exists gbp_post_id text,
+  add column if not exists error_message text,
   add column if not exists claimed_at timestamptz,
   add column if not exists attempts int not null default 0,
   add column if not exists google_post_name text,
@@ -92,8 +191,33 @@ create table if not exists public.gbp_metrics_daily (
   primary key (location_id, metric, date)
 );
 
--- 4. Review requests: reminder tracking & expanded terminal states.
+-- 4. Review requests: ensure table exists + reminder tracking & expanded terminal states.
+create table if not exists public.review_requests (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  clinic_id uuid references public.clinics(id) on delete cascade,
+  patient_id uuid references public.patients(id) on delete set null,
+  appointment_id uuid references public.appointments(id) on delete set null,
+  patient_name text not null default '',
+  phone text not null default '',
+  channel text not null default 'whatsapp',
+  status text not null default 'sent',
+  review_link text not null default '',
+  sent_at timestamptz not null default now(),
+  reminder_count int not null default 0,
+  reminders_sent int not null default 0,
+  max_reminders int not null default 1,
+  next_reminder_at timestamptz,
+  last_reminder_at timestamptz,
+  click_count int not null default 0,
+  last_clicked_at timestamptz,
+  metadata jsonb default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.review_requests
+  add column if not exists reminder_count int not null default 0,
   add column if not exists reminders_sent int not null default 0,
   add column if not exists last_reminder_at timestamptz;
 
@@ -124,11 +248,25 @@ create policy "gbp_accounts_org_read" on public.gbp_accounts
   for select to authenticated
   using (organization_id in (select public.gbp_user_org_ids()));
 
+alter table public.gbp_locations enable row level security;
+drop policy if exists "Org members manage gbp_locations" on public.gbp_locations;
+create policy "Org members manage gbp_locations" on public.gbp_locations
+  for all to authenticated
+  using (organization_id in (select public.gbp_user_org_ids()))
+  with check (organization_id in (select public.gbp_user_org_ids()));
+
 alter table public.gbp_posts enable row level security;
 drop policy if exists "gbp_posts_org_read" on public.gbp_posts;
 create policy "gbp_posts_org_read" on public.gbp_posts
   for select to authenticated
   using (organization_id in (select public.gbp_user_org_ids()));
+
+alter table public.review_requests enable row level security;
+drop policy if exists "Org members manage review_requests" on public.review_requests;
+create policy "Org members manage review_requests" on public.review_requests
+  for all to authenticated
+  using (organization_id in (select public.gbp_user_org_ids()))
+  with check (organization_id in (select public.gbp_user_org_ids()));
 
 alter table public.gbp_metrics_daily enable row level security;
 revoke all on public.gbp_metrics_daily from anon, authenticated;
