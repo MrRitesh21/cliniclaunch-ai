@@ -15,7 +15,8 @@
  */
 
 import { serverEnv } from "./env.server";
-import { encryptToken, decryptToken } from "./token-crypto.server";
+import { decryptToken } from "./token-crypto.server";
+import { mapGoogleError } from "@/server/gbp/google-client";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -380,26 +381,13 @@ async function gbpFetch<T>(
     headers,
   });
 
-  if (res.status === 401) {
-    throw new Error("GOOGLE_AUTH_EXPIRED: Access token has expired or was revoked");
-  }
-  if (res.status === 403) {
-    const errText = await res.text().catch(() => "");
-    if (errText.includes("not approved") || errText.includes("SERVICE_DISABLED")) {
-      throw new Error("GOOGLE_GBP_NOT_APPROVED: Google Business Profile API access is pending Google Cloud approval for this project");
-    }
-    throw new Error(`GOOGLE_PERMISSION_DENIED (${res.status}): ${errText.slice(0, 200)}`);
-  }
-  if (res.status === 429) {
-    throw new Error("GOOGLE_RATE_LIMIT: Google Business Profile API quota exceeded. Please retry shortly.");
-  }
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`GBP API Error (${res.status}): ${errText.slice(0, 300)}`);
-  }
-
   if (res.status === 204) {
     return {} as T;
+  }
+
+  if (!res.ok) {
+    const body = (await res.json().catch(() => undefined)) as Parameters<typeof mapGoogleError>[1];
+    throw mapGoogleError(res.status, body);
   }
 
   return (await res.json()) as T;
@@ -559,12 +547,12 @@ export async function fetchGbpPerformanceMetrics(
   for (const m of metrics) {
     params.append("dailyMetrics", m);
   }
-  params.set("dailyRange.start_date.year", String(startDate.year));
-  params.set("dailyRange.start_date.month", String(startDate.month));
-  params.set("dailyRange.start_date.day", String(startDate.day));
-  params.set("dailyRange.end_date.year", String(endDate.year));
-  params.set("dailyRange.end_date.month", String(endDate.month));
-  params.set("dailyRange.end_date.day", String(endDate.day));
+  params.set("dailyRange.startDate.year", String(startDate.year));
+  params.set("dailyRange.startDate.month", String(startDate.month));
+  params.set("dailyRange.startDate.day", String(startDate.day));
+  params.set("dailyRange.endDate.year", String(endDate.year));
+  params.set("dailyRange.endDate.month", String(endDate.month));
+  params.set("dailyRange.endDate.day", String(endDate.day));
 
   const url = `${GBP_PERFORMANCE_BASE}/locations/${cleanId}:fetchMultiDailyMetricsTimeSeries?${params.toString()}`;
   return await gbpFetch(url, accessToken);

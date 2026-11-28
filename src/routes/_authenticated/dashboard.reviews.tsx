@@ -60,6 +60,7 @@ import {
   isRealGooglePlaceId,
   resolveGoogleReviewUrl,
   parsePastedGoogleUrl,
+  GBP_ERROR_MESSAGES,
 } from "@/lib/google-reviews-utils";
 import { useClinic } from "./dashboard";
 import { GmbOverviewTab } from "@/components/gmb/GmbOverviewTab";
@@ -77,7 +78,7 @@ import {
   selectGbpLocation,
   runGbpAiAgentNow,
 } from "@/lib/gbp.functions";
-import type { GbpReadinessStatus } from "@/lib/gbp.server";
+import type { GbpReadinessStatus } from "@/lib/gbp.shared";
 
 export const Route = createFileRoute("/_authenticated/dashboard/reviews")({
   validateSearch: (search: Record<string, unknown>): { google_connect?: string } => ({
@@ -272,18 +273,22 @@ export function ReviewsPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
+    const gbpParam = url.searchParams.get("gbp");
+    const codeParam = url.searchParams.get("code");
     const googleConnect = url.searchParams.get("google_connect");
     const errorParam = url.searchParams.get("error");
     const emailParam = url.searchParams.get("email");
 
-    if (googleConnect) {
+    if (gbpParam || googleConnect) {
+      url.searchParams.delete("gbp");
+      url.searchParams.delete("code");
       url.searchParams.delete("google_connect");
       if (errorParam) url.searchParams.delete("error");
       if (emailParam) url.searchParams.delete("email");
       url.searchParams.delete("status");
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
 
-      if (googleConnect === "success" || googleConnect === "1") {
+      if (gbpParam === "connected" || googleConnect === "success" || googleConnect === "1") {
         // Bust localStorage clinic/org caches so connected state appears instantly
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
@@ -303,12 +308,14 @@ export function ReviewsPage() {
         void refreshOrg();
         void loadReadiness();
         void load();
-      } else if (googleConnect === "error") {
-        toast.error(
-          "Google connection error: " +
-            (errorParam ? decodeURIComponent(errorParam) : "Authorization was cancelled"),
-          { duration: 7000 },
-        );
+      } else if (gbpParam === "denied") {
+        toast.error("Google connection was cancelled before granting permissions.", { duration: 6000 });
+      } else if (gbpParam === "error" || googleConnect === "error") {
+        const mappedMsg =
+          (codeParam && GBP_ERROR_MESSAGES[codeParam]) ||
+          (errorParam ? decodeURIComponent(errorParam) : null) ||
+          "Authorization failed or expired. Please try connecting again.";
+        toast.error("Google connection error: " + mappedMsg, { duration: 7000 });
       }
     }
   }, [loadReadiness, refreshOrg, load]);
@@ -326,6 +333,42 @@ export function ReviewsPage() {
     }
     setLoadingReadiness(true);
     try {
+      const headers: Record<string, string> = { Accept: "application/json" };
+      const { data: sessData } = await supabase.auth.getSession();
+      if (sessData.session?.access_token) {
+        headers["Authorization"] = `Bearer ${sessData.session.access_token}`;
+      } else if (typeof window !== "undefined") {
+        try {
+          const ssoRaw = localStorage.getItem("clinicx_sso_session");
+          const sso = ssoRaw ? JSON.parse(ssoRaw) : null;
+          if (sso?.id) headers["x-clinicx-sso-user-id"] = String(sso.id);
+        } catch {}
+      }
+
+      const startResp = await fetch(
+        `/api/gbp/connect?clinic_id=${encodeURIComponent(clinic.id)}&return=${encodeURIComponent("/dashboard/reviews")}`,
+        { method: "POST", headers, credentials: "same-origin" },
+      );
+
+      if (startResp.ok) {
+        const payload = (await startResp.json().catch(() => null)) as { url?: string } | null;
+        if (payload?.url) {
+          window.location.href = payload.url;
+          return;
+        }
+      }
+
+      const errBody = (await startResp.json().catch(() => null)) as { error?: string } | null;
+      if (startResp.status === 401) {
+        toast.error("Please sign in again before connecting Google Business Profile.");
+        return;
+      }
+
+      if (errBody?.error) {
+        toast.error(errBody.error, { duration: 6000 });
+        return;
+      }
+
       const res = await getOAuthUrlFn({
         data: {
           clinic_id: clinic.id,

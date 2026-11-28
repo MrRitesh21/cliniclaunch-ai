@@ -36,115 +36,34 @@ import {
   fetchGbpPerformanceMetrics,
   type GbpAccount,
 } from "./gbp-client.server";
+import { checkReplySafety, validateDescription, validateLocalPost } from "@/server/gbp/validators";
+import { GbpError } from "@/server/gbp/errors";
+import { publishDuePosts, selectDueReminders, syncAnalytics, type ReviewRequestRow } from "@/server/gbp/jobs";
+import { createClinicxGbpServices, loadClinicxOAuthConfig } from "@/server/gbp/clinicx-adapter";
 
 // Untyped admin handle for optional/extended gbp_* tables that may not yet be reflected in generated Database types
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const dbAny = supabaseAdmin as any;
 
 // ============================================================================
-// Types & Defaults
+// Types & Defaults (re-exported from client-safe shared module)
 // ============================================================================
 
-export interface GbpAgentSettings {
-  aiAgentEnabled: boolean;
-  autoSeoOptimize: boolean;
-  seoFocusKeywords: string;
-  seoTone: "warm_professional" | "empathetic_family" | "clinical_expert" | "hinglish_friendly";
-  autoReviewRequests: boolean;
-  reviewRequestDelayHours: number;
-  autoReviewFollowup: boolean;
-  autoReplyMode: "all" | "positive_only" | "draft_only";
-  replyCustomInstructions: string;
-  autoDailyPosts: boolean;
-  dailyPostFrequency: "daily" | "3x_week" | "weekly";
-  dailyPostTime: string;
-  dailyPostCta: "BOOK" | "CALL" | "LEARN_MORE";
-  dailyPostTopics: string;
-  autoPhotoSchedule: boolean;
-  photoCadence: "2x_week" | "weekly";
-  weeklyAnalyticsDigest: boolean;
-  lastAgentRunAt?: string | null;
-}
+export {
+  DEFAULT_GBP_AGENT_SETTINGS,
+  type GbpActivityItem,
+  type GbpAgentSettings,
+  type GbpLocationItem,
+  type GbpReadinessStatus,
+} from "./gbp.shared";
 
-export const DEFAULT_GBP_AGENT_SETTINGS: GbpAgentSettings = {
-  aiAgentEnabled: true,
-  autoSeoOptimize: true,
-  seoFocusKeywords: "",
-  seoTone: "warm_professional",
-  autoReviewRequests: true,
-  reviewRequestDelayHours: 2,
-  autoReviewFollowup: true,
-  autoReplyMode: "all",
-  replyCustomInstructions: "",
-  autoDailyPosts: true,
-  dailyPostFrequency: "daily",
-  dailyPostTime: "09:30",
-  dailyPostCta: "BOOK",
-  dailyPostTopics: "",
-  autoPhotoSchedule: true,
-  photoCadence: "2x_week",
-  weeklyAnalyticsDigest: true,
-  lastAgentRunAt: null,
-};
-
-export interface GbpLocationItem {
-  id: string;
-  googleAccountId?: string | null;
-  googleLocationId?: string | null;
-  name: string;
-  placeId?: string | null;
-  address?: string | null;
-  phone?: string | null;
-  websiteUri?: string | null;
-  mapsUri?: string | null;
-  syncStatus: string;
-  isPrimary?: boolean;
-  lastSyncedAt?: string | null;
-}
-
-export interface GbpActivityItem {
-  id: string;
-  feature: "seo_rewrite" | "more_reviews" | "review_replies" | "daily_posts" | "photo_scheduler" | "analytics" | "connection";
-  title: string;
-  detail: string;
-  at: string;
-}
-
-export interface GbpReadinessStatus {
-  isConfigured: boolean;
-  oauthClientConfigured: boolean;
-  placesApiConfigured: boolean;
-  connectedAccount: {
-    id: string;
-    email?: string | null;
-    accountName?: string | null;
-    status: string;
-    apiApprovalStatus: string;
-    tokenExpired: boolean;
-  } | null;
-  primaryLocation: {
-    id: string;
-    name: string;
-    placeId?: string | null;
-    address?: string | null;
-    mapsUri?: string | null;
-    syncStatus: string;
-  } | null;
-  locations: GbpLocationItem[];
-  agentSettings: GbpAgentSettings;
-  activityLog: GbpActivityItem[];
-  counts: {
-    postsCount: number;
-    scheduledPostsCount: number;
-    photosCount: number;
-    reviewRequestsCount: number;
-    hasSeoOptimization: boolean;
-  };
-  scopes: string[];
-  lastSyncAt?: string | null;
-  readinessLevel: "ready_active" | "pending_approval" | "places_fallback" | "unconfigured";
-  guidance: string[];
-}
+import {
+  DEFAULT_GBP_AGENT_SETTINGS,
+  type GbpActivityItem,
+  type GbpAgentSettings,
+  type GbpLocationItem,
+  type GbpReadinessStatus,
+} from "./gbp.shared";
 
 // ============================================================================
 // 1. Ownership & Tenant Isolation Guard
@@ -403,24 +322,41 @@ export async function getGbpReadiness(clinicId: string, userId: string): Promise
     orgRow = data;
   }
 
-  // 1. Account resolution (gbp_accounts -> seo_config -> org fallback)
+  // 1. Account resolution (gbp_accounts -> seo_config fallback, preserving reauth_required state)
   let account: any = null;
   try {
     const { data: acc } = await dbAny
       .from("gbp_accounts")
-      .select("id, account_email, google_account_name, status, api_approval_status, token_expires_at, scopes, updated_at")
+      .select("id, account_email, google_email, google_account_name, status, api_approval_status, last_error_code, last_error_at, scopes, updated_at")
       .eq("clinic_id", clinicId)
-      .order("created_at", { ascending: false })
+      .neq("status", "disconnected")
+      .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (acc && acc.status === "connected") account = acc;
+    if (acc) account = acc;
   } catch {
     // ignore
   }
 
+  if (!account && clinic.organization_id) {
+    try {
+      const { data: orgAcc } = await dbAny
+        .from("gbp_accounts")
+        .select("id, account_email, google_email, google_account_name, status, api_approval_status, last_error_code, last_error_at, scopes, updated_at")
+        .eq("organization_id", clinic.organization_id)
+        .neq("status", "disconnected")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (orgAcc) account = orgAcc;
+    } catch {
+      // ignore
+    }
+  }
+
   if (!account) {
     const fallbackAccount = seoConfig.gbp_account;
-    if (fallbackAccount && fallbackAccount.status === "connected") {
+    if (fallbackAccount && fallbackAccount.status !== "disconnected") {
       account = fallbackAccount;
     }
   }
@@ -511,14 +447,18 @@ export async function getGbpReadiness(clinicId: string, userId: string): Promise
     locations = [{ ...primaryLocation, isPrimary: true }];
   }
 
-  const isTokenExpired = Boolean(
-    account?.token_expires_at && new Date(account.token_expires_at).getTime() < Date.now(),
-  );
+  const isReauthRequired = account?.status === "reauth_required";
+  const isTokenExpired = isReauthRequired;
 
   let readinessLevel: GbpReadinessStatus["readinessLevel"] = "unconfigured";
   const guidance: string[] = [];
 
-  if (account && account.status === "connected") {
+  if (account && account.status === "reauth_required") {
+    readinessLevel = "unconfigured";
+    guidance.push(
+      "Your Google connection expired or was revoked. Click Reconnect Google to restore sync and publishing.",
+    );
+  } else if (account && account.status === "connected") {
     if (account.api_approval_status === "approved") {
       readinessLevel = "ready_active";
       guidance.push("Google Business Profile API is active — AI Agent syncs & publishes directly.");
@@ -560,11 +500,12 @@ export async function getGbpReadiness(clinicId: string, userId: string): Promise
     connectedAccount: account
       ? {
           id: String(account.id || `acc-${clinicId}`),
-          email: account.account_email || null,
+          email: account.google_email || account.account_email || null,
           accountName: account.google_account_name || null,
           status: account.status,
           apiApprovalStatus: account.api_approval_status || "pending_approval",
           tokenExpired: isTokenExpired,
+          lastErrorCode: account.last_error_code || null,
         }
       : null,
     primaryLocation,
@@ -1139,17 +1080,19 @@ export async function disconnectGoogleProfile(clinicId: string, userId: string) 
 }
 
 // ============================================================================
-// 6. Active Access Token Resolver (with Auto-Refresh)
+// 6. Active Access Token Resolver (Hardened Token Service + Auto-Refresh)
 // ============================================================================
 
 export async function getValidAccessToken(clinicId: string): Promise<string | null> {
-  let account: any = null;
+  let account: { id: string; google_sub?: string | null; refresh_token_enc?: string | null; status?: string } | null = null;
   try {
     const { data: acc } = await dbAny
       .from("gbp_accounts")
-      .select("id, access_token, refresh_token_encrypted, token_expires_at, status")
+      .select("id, google_sub, refresh_token_enc, status")
       .eq("clinic_id", clinicId)
       .eq("status", "connected")
+      .order("updated_at", { ascending: false })
+      .limit(1)
       .maybeSingle();
     account = acc;
   } catch {
@@ -1157,64 +1100,52 @@ export async function getValidAccessToken(clinicId: string): Promise<string | nu
   }
 
   if (!account) {
-    const seo = await readClinicSeoConfig(clinicId);
-    const fallbackAcc = seo.gbp_account;
-    if (fallbackAcc && fallbackAcc.status === "connected") {
-      account = fallbackAcc;
-    }
-  }
-
-  if (!account) return null;
-
-  const now = Date.now();
-  const expiresAt = account.token_expires_at ? new Date(account.token_expires_at).getTime() : 0;
-
-  if (account.access_token && (!expiresAt || expiresAt > now + 300_000)) {
-    return account.access_token;
-  }
-
-  if (!account.refresh_token_encrypted) {
-    return account.access_token || null;
-  }
-
-  try {
-    const refreshed = await refreshGoogleAccessToken(account.refresh_token_encrypted);
-    const newExpiresAt = new Date(Date.now() + refreshed.expiresIn * 1000).toISOString();
-
     try {
-      if (account.id) {
-        await dbAny
+      const { data: clinic } = await supabaseAdmin
+        .from("clinics")
+        .select("organization_id")
+        .eq("id", clinicId)
+        .maybeSingle();
+      if (clinic?.organization_id) {
+        const { data: orgAcc } = await dbAny
           .from("gbp_accounts")
-          .update({
-            access_token: refreshed.accessToken,
-            token_expires_at: newExpiresAt,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", account.id);
+          .select("id, google_sub, refresh_token_enc, status")
+          .eq("organization_id", clinic.organization_id)
+          .eq("status", "connected")
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        account = orgAcc;
       }
     } catch {
       // ignore
     }
+  }
 
-    try {
-      const existingSeo = await readClinicSeoConfig(clinicId);
-      const existingAcc = (existingSeo.gbp_account || {}) as Record<string, unknown>;
-      await patchClinicSeoConfig(clinicId, {
-        gbp_account: {
-          ...existingAcc,
-          access_token: refreshed.accessToken,
-          token_expires_at: newExpiresAt,
-          updated_at: new Date().toISOString(),
-        },
-      });
-    } catch {
-      // ignore
-    }
+  if (!account?.id) return null;
 
-    return refreshed.accessToken;
+  // Legacy pre-hardening tokens without gbp1 format / google_sub cannot be decrypted:
+  // mark reauth_required cleanly so the UI prompts a one-time reconnect.
+  if (!account.refresh_token_enc || !account.google_sub) {
+    await dbAny
+      .from("gbp_accounts")
+      .update({
+        status: "reauth_required",
+        last_error_code: "REAUTH_REQUIRED",
+        last_error: "Token upgrade requires one-time Google reconnect",
+        last_error_at: new Date().toISOString(),
+      })
+      .eq("id", account.id);
+    return null;
+  }
+
+  try {
+    const oauth = await loadClinicxOAuthConfig();
+    const { tokens } = createClinicxGbpServices(oauth);
+    return await tokens.getAccessToken(account.id);
   } catch (err) {
-    console.error("[GBP Auth] Token refresh failed:", (err as Error).message);
-    return account.access_token || null;
+    console.error("[GBP Auth] Token retrieval/refresh error:", (err as Error).message);
+    return null;
   }
 }
 
@@ -1418,7 +1349,11 @@ export async function applySeoOptimizationToGbp(opts: {
   metaDescription: string;
 }): Promise<{ ok: boolean; syncedToGoogle: boolean; message: string }> {
   await assertClinicAccess(opts.clinicId, opts.userId);
-  const desc = opts.metaDescription.slice(0, 748);
+  const desc = opts.metaDescription.trim().slice(0, 750);
+  const descCheck = validateDescription(desc);
+  if (!descCheck.ok) {
+    throw new GbpError("VALIDATION", descCheck.errors.join("; "));
+  }
   let syncedToGoogle = false;
 
   const seo = await readClinicSeoConfig(opts.clinicId);
@@ -1774,6 +1709,11 @@ export async function publishReviewReplyToGoogle(opts: {
   reviewId: string;
   replyText: string;
 }) {
+  const safety = checkReplySafety(opts.replyText);
+  if (!safety.ok) {
+    throw new GbpError("VALIDATION", safety.errors.join("; "));
+  }
+
   let clinic: any;
   if (opts.userId) {
     clinic = await assertClinicAccess(opts.clinicId, opts.userId);
@@ -2010,18 +1950,49 @@ export async function createGbpPostRecord(opts: {
 
   const nowIso = new Date().toISOString();
   let publishedToGbp = false;
+  let googlePostName: string | null = null;
+
+  const ctaObj = (opts.callToAction || {}) as { actionType?: string; url?: string };
+  const postCheck = validateLocalPost({
+    topicType: opts.postType,
+    summary: opts.summary,
+    ...(ctaObj.actionType ? { callToAction: { actionType: ctaObj.actionType, url: ctaObj.url } } : {}),
+    ...(opts.eventData && Object.keys(opts.eventData).length
+      ? {
+          event: {
+            title: String((opts.eventData as Record<string, unknown>).title ?? opts.title ?? ""),
+            startDate: String((opts.eventData as Record<string, unknown>).startDate ?? ""),
+            endDate: String((opts.eventData as Record<string, unknown>).endDate ?? ""),
+          },
+        }
+      : {}),
+  });
+  if (!postCheck.ok) {
+    throw new GbpError("VALIDATION", postCheck.errors.join("; "));
+  }
+
+  const seo = await readClinicSeoConfig(opts.clinicId);
+  const accId = seo.gbp_account?.google_account_id || null;
+  const locId = seo.gbp_location?.google_location_id || null;
+
+  const { data: accRow } = await dbAny
+    .from("gbp_accounts")
+    .select("id, google_account_id")
+    .eq("clinic_id", opts.clinicId)
+    .eq("status", "connected")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const accountRowId: string | null = accRow?.id || seo.gbp_account?.id || null;
+  const accountGoogleName: string | null = accRow?.google_account_id || accId;
 
   // Attempt live publish if status === "published" and Google Business API is connected & approved
   if (opts.status === "published") {
     try {
       const accessToken = await getValidAccessToken(opts.clinicId);
-      const seo = await readClinicSeoConfig(opts.clinicId);
-      const accId = seo.gbp_account?.google_account_id;
-      const locId = seo.gbp_location?.google_location_id;
-
-      if (accessToken && accId && locId) {
-        const locPath = `${accId}/${locId}`;
-        await createGbpLocalPost(
+      if (accessToken && accountGoogleName && locId) {
+        const locPath = `${accountGoogleName}/${locId}`;
+        const created = await createGbpLocalPost(
           locPath,
           {
             summary: opts.summary,
@@ -2030,6 +2001,7 @@ export async function createGbpPostRecord(opts: {
           },
           accessToken,
         );
+        googlePostName = created?.name ?? null;
         publishedToGbp = true;
       }
     } catch (err) {
@@ -2062,7 +2034,17 @@ export async function createGbpPostRecord(opts: {
     const { id: _id, published_to_google: _ptg, created_at: _ca, ...dbInsert } = postPayload;
     const { data, error } = await dbAny
       .from("gbp_posts")
-      .insert(dbInsert)
+      .insert({
+        ...dbInsert,
+        account_id: accountRowId,
+        account_name: accountGoogleName,
+        location_name: locId,
+        topic_type: opts.postType,
+        cta_type: ctaObj.actionType || null,
+        cta_url: ctaObj.url || null,
+        google_post_name: googlePostName,
+        gbp_post_id: googlePostName,
+      })
       .select("*")
       .single();
     if (!error && data) savedRow = data as GbpPostSavedItem;
@@ -2070,7 +2052,6 @@ export async function createGbpPostRecord(opts: {
     // table not migrated yet — seo_config persists cleanly below
   }
 
-  const seo = await readClinicSeoConfig(opts.clinicId);
   const existingPosts = Array.isArray(seo.gbp_posts) ? seo.gbp_posts : [];
   await patchClinicSeoConfig(opts.clinicId, {
     gbp_posts: [savedRow, ...existingPosts].slice(0, 40),
@@ -2837,69 +2818,56 @@ export async function executeGbpScheduledJobs(): Promise<{
     errors.push(`GBP Agent batch error: ${(err as Error).message}`);
   }
 
-  // 2. Process explicitly scheduled gbp_posts if table exists
+  // 2. Process explicitly scheduled gbp_posts atomically via SKIP LOCKED claim RPC
   try {
-    const nowIso = new Date().toISOString();
-    const { data: pendingPosts } = await dbAny
-      .from("gbp_posts")
-      .select("id, clinic_id, summary, post_type, call_to_action, media_urls")
-      .eq("status", "scheduled")
-      .lte("scheduled_at", nowIso)
-      .limit(20);
-
-    for (const post of pendingPosts || []) {
-      try {
-        const accessToken = await getValidAccessToken(post.clinic_id);
-        if (accessToken) {
-          const seo = await readClinicSeoConfig(post.clinic_id);
-          const accId = seo.gbp_account?.google_account_id;
-          const locId = seo.gbp_location?.google_location_id;
-
-          if (accId && locId) {
-            await createGbpLocalPost(
-              `${accId}/${locId}`,
-              {
-                summary: post.summary,
-                topicType: post.post_type as "STANDARD" | "EVENT" | "OFFER",
-                callToAction: post.call_to_action as { actionType: "BOOK"; url?: string },
-              },
-              accessToken,
-            );
-          }
-        }
-
-        await dbAny
-          .from("gbp_posts")
-          .update({
-            status: "published",
-            published_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", post.id);
-
-        postsProcessed++;
-      } catch (postErr) {
-        errors.push(`Post ${post.id}: ${(postErr as Error).message}`);
-      }
+    const oauth = await loadClinicxOAuthConfig();
+    const services = createClinicxGbpServices(oauth);
+    const postStats = await publishDuePosts({
+      posts: services.posts,
+      clientFor: services.clientFor,
+      limit: 20,
+    });
+    postsProcessed += postStats.posted;
+    if (postStats.failed > 0) {
+      errors.push(`Scheduled GBP posts permanent failures: ${postStats.failed}`);
     }
-  } catch {
-    // gbp_posts table optional
+    await syncAnalytics({
+      metrics: services.metrics,
+      clientFor: services.clientFor,
+    }).catch((err) => {
+      errors.push(`Analytics sync notice: ${(err as Error).message}`);
+    });
+  } catch (err) {
+    // Worker/config/RPC optional when local env lacks TOKEN_ENCRYPTION_KEY or migration
+    const msg = (err as Error)?.message || "";
+    if (msg && !msg.includes("CONFIG")) errors.push(`Scheduled GBP job error: ${msg}`);
   }
 
-  // 3. Process 3-day review request follow-up reminders
+  // 3. Process review request follow-up reminders with strict policy caps & spacing
   try {
-    const nowIso = new Date().toISOString();
-    const { data: pendingReminders } = await dbAny
+    const { data: candidates } = await dbAny
       .from("review_requests")
-      .select("id, clinic_id, organization_id, patient_name, phone, review_link, reminder_count, max_reminders")
+      .select("id, clinic_id, organization_id, patient_name, phone, review_link, status, sent_at, last_reminder_at, reminders_sent, reminder_count")
       .eq("status", "sent")
-      .lte("next_reminder_at", nowIso)
-      .limit(20);
+      .limit(100);
 
-    for (const req of pendingReminders || []) {
-      if (req.reminder_count >= (req.max_reminders || 1)) continue;
+    const normalized: ReviewRequestRow[] = (candidates || []).map((r: any) => ({
+      id: r.id,
+      clinic_id: r.clinic_id,
+      organization_id: r.organization_id,
+      patient_name: r.patient_name,
+      phone: r.phone,
+      review_link: r.review_link,
+      status: r.status,
+      sent_at: r.sent_at,
+      last_reminder_at: r.last_reminder_at,
+      reminders_sent: Number(r.reminders_sent ?? r.reminder_count ?? 0),
+    }));
 
-      const reminderMessage = `Hi ${req.patient_name}, gentle reminder from our clinic team! If you have a quick moment, your feedback helps us improve and helps other patients find trusted care:\n👉 ${req.review_link}`;
+    const dueReminders = selectDueReminders(normalized, Date.now());
+    for (const req of dueReminders) {
+      if (!req.clinic_id || !req.organization_id || !req.phone) continue;
+      const reminderMessage = `Hi ${req.patient_name || "there"}, gentle reminder from our clinic team! If you have a quick moment, your feedback helps us improve and helps other patients find trusted care:\n👉 ${req.review_link}`;
 
       try {
         const sent = await dispatchServerWhatsApp(
@@ -2907,14 +2875,16 @@ export async function executeGbpScheduledJobs(): Promise<{
           req.organization_id,
           req.phone.length === 10 ? `91${req.phone}` : req.phone,
           reminderMessage,
-          req.patient_name,
+          req.patient_name || undefined,
         );
 
         if (sent) {
+          const nextCount = req.reminders_sent + 1;
           await dbAny
             .from("review_requests")
             .update({
-              reminder_count: (req.reminder_count || 0) + 1,
+              reminders_sent: nextCount,
+              reminder_count: nextCount,
               last_reminder_at: new Date().toISOString(),
               next_reminder_at: null,
               updated_at: new Date().toISOString(),

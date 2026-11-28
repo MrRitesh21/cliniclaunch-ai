@@ -93,6 +93,7 @@ async function processEmailJob(job: Job<EmailJobData>) {
 // Active Workers registry
 let whatsappWorker: Worker | null = null;
 let emailWorker: Worker | null = null;
+let gbpWorkerHandle: { close: () => Promise<void> } | null = null;
 
 export function startWorkers() {
   try {
@@ -118,6 +119,29 @@ export function startWorkers() {
       );
     }
 
+    // Long-lived GBP worker: only starts when Redis + TOKEN_ENCRYPTION_KEY exist and never on Vercel serverless.
+    if (!gbpWorkerHandle && serverEnv.REDIS_URL && process.env.TOKEN_ENCRYPTION_KEY && !process.env.VERCEL) {
+      void (async () => {
+        try {
+          const { startGbpWorker } = await import("@/server/gbp/worker");
+          const { createClinicxGbpServices, loadClinicxOAuthConfig } = await import("@/server/gbp/clinicx-adapter");
+          const oauth = await loadClinicxOAuthConfig();
+          const services = createClinicxGbpServices(oauth);
+          gbpWorkerHandle = await startGbpWorker({
+            redisUrl: serverEnv.REDIS_URL!,
+            posts: services.posts,
+            metrics: services.metrics,
+            clientFor: services.clientFor,
+            onError: (jobName, err) =>
+              console.error(`[Worker: GBP ${jobName}] failed:`, (err as Error)?.message ?? err),
+          });
+          console.log("[BullMQ] Hardened GBP worker started.");
+        } catch (gbpErr) {
+          console.warn("[BullMQ] GBP worker disabled:", (gbpErr as Error).message);
+        }
+      })();
+    }
+
     console.log("[BullMQ] All background workers started.");
   } catch (err) {
     console.error("[BullMQ] Error starting workers:", (err as Error).message);
@@ -132,6 +156,10 @@ export async function stopWorkers() {
   if (emailWorker) {
     await emailWorker.close();
     emailWorker = null;
+  }
+  if (gbpWorkerHandle) {
+    await gbpWorkerHandle.close();
+    gbpWorkerHandle = null;
   }
   console.log("[BullMQ] All workers stopped.");
 }

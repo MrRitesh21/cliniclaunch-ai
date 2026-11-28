@@ -32,7 +32,7 @@ import {
   DEFAULT_GBP_AGENT_SETTINGS,
   type GbpAgentSettings,
   type GbpReadinessStatus,
-} from "@/lib/gbp.server";
+} from "@/lib/gbp.shared";
 
 interface GmbSettingsTabProps {
   clinicId: string;

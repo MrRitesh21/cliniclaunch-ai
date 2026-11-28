@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const gbpServer = fs.readFileSync(path.join(root, "src/lib/gbp.server.ts"), "utf8");
+const gbpShared = fs.readFileSync(path.join(root, "src/lib/gbp.shared.ts"), "utf8");
 const gbpFunctions = fs.readFileSync(path.join(root, "src/lib/gbp.functions.ts"), "utf8");
 const overviewTab = fs.readFileSync(path.join(root, "src/components/gmb/GmbOverviewTab.tsx"), "utf8");
 const settingsTab = fs.readFileSync(path.join(root, "src/components/gmb/GmbSettingsTab.tsx"), "utf8");
@@ -22,13 +23,14 @@ test("gbp.server.ts uses valid callAI signature and zero broken onConflict upser
 });
 
 test("GBP AI Agent defaults enable all 6 autonomous features", () => {
-  assert.ok(gbpServer.includes("aiAgentEnabled: true"));
-  assert.ok(gbpServer.includes("autoSeoOptimize: true"));
-  assert.ok(gbpServer.includes("autoReviewRequests: true"));
-  assert.ok(gbpServer.includes('autoReplyMode: "all"'));
-  assert.ok(gbpServer.includes("autoDailyPosts: true"));
-  assert.ok(gbpServer.includes("autoPhotoSchedule: true"));
-  assert.ok(gbpServer.includes("weeklyAnalyticsDigest: true"));
+  const src = gbpShared + "\n" + gbpServer;
+  assert.ok(src.includes("aiAgentEnabled: true"));
+  assert.ok(src.includes("autoSeoOptimize: true"));
+  assert.ok(src.includes("autoReviewRequests: true"));
+  assert.ok(src.includes('autoReplyMode: "all"'));
+  assert.ok(src.includes("autoDailyPosts: true"));
+  assert.ok(src.includes("autoPhotoSchedule: true"));
+  assert.ok(src.includes("weeklyAnalyticsDigest: true"));
 });
 
 test("Continue with Google & Connected GMB flow + 6 Features UI", () => {

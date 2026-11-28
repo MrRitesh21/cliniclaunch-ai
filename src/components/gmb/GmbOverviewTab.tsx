@@ -23,7 +23,7 @@ import {
   MapPin,
   Link2,
 } from "lucide-react";
-import type { GbpReadinessStatus } from "@/lib/gbp.server";
+import type { GbpReadinessStatus } from "@/lib/gbp.shared";
 
 interface GmbOverviewTabProps {
   clinicId: string;
@@ -61,6 +61,7 @@ export function GmbOverviewTab({
   stats,
 }: GmbOverviewTabProps) {
   const isAccountConnected = readiness?.connectedAccount?.status === "connected";
+  const isReauthRequired = readiness?.connectedAccount?.status === "reauth_required";
   const hasLocation = Boolean(readiness?.primaryLocation);
   const isConnected = isAccountConnected || hasLocation;
   const apiStatus = readiness?.connectedAccount?.apiApprovalStatus;
@@ -197,6 +198,34 @@ export function GmbOverviewTab({
   // =========================================================================
   return (
     <div className="space-y-6">
+      {isReauthRequired && (
+        <Card className="p-4 border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 text-[10px] font-semibold">
+                Reconnect Needed
+              </Badge>
+              <span className="text-sm font-semibold text-foreground">
+                Your Google Business connection expired or was revoked
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Reconnect your Google account once to restore review replies, scheduled posts, and analytics sync.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={onConnectGoogle}
+            disabled={loadingReadiness}
+            className="shrink-0 gap-1.5 cursor-pointer"
+          >
+            {loadingReadiness ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+            <span>Reconnect Google</span>
+          </Button>
+        </Card>
+      )}
+
       {/* 1. Connected GMB Profile + AI Agent Autopilot Hero */}
       <Card className="p-5 sm:p-6 border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 via-card to-blue-500/5 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

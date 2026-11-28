@@ -104,6 +104,7 @@ import { Route as AuthenticatedDashboardTeamRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardWalkinsRouteImport } from './routes/_authenticated/dashboard.walkins'
 import { Route as AuthenticatedDashboardWebsiteRouteImport } from './routes/_authenticated/dashboard.website'
 import { Route as AuthenticatedDashboardWhatsappRouteImport } from './routes/_authenticated/dashboard.whatsapp'
+import { Route as ApiGbpConnectRouteImport } from './routes/api/gbp/connect'
 import { Route as ApiInternalClinicxBillingJobsRouteImport } from './routes/api/internal/clinicx-billing-jobs'
 import { Route as ApiInternalClinicxJobsRouteImport } from './routes/api/internal/clinicx-jobs'
 import { Route as ApiPublicClinicDataRouteImport } from './routes/api/public/clinic-data'
@@ -644,6 +645,11 @@ const AuthenticatedDashboardWhatsappRoute =
     path: '/whatsapp',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const ApiGbpConnectRoute = ApiGbpConnectRouteImport.update({
+  id: '/api/gbp/connect',
+  path: '/api/gbp/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalClinicxBillingJobsRoute =
   ApiInternalClinicxBillingJobsRouteImport.update({
     id: '/api/internal/clinicx-billing-jobs',
@@ -902,6 +908,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/walkins': typeof AuthenticatedDashboardWalkinsRoute
   '/dashboard/website': typeof AuthenticatedDashboardWebsiteRoute
   '/dashboard/whatsapp': typeof AuthenticatedDashboardWhatsappRoute
+  '/api/gbp/connect': typeof ApiGbpConnectRoute
   '/api/internal/clinicx-billing-jobs': typeof ApiInternalClinicxBillingJobsRoute
   '/api/internal/clinicx-jobs': typeof ApiInternalClinicxJobsRoute
   '/api/public/clinic-data': typeof ApiPublicClinicDataRoute
@@ -1024,6 +1031,7 @@ export interface FileRoutesByTo {
   '/dashboard/walkins': typeof AuthenticatedDashboardWalkinsRoute
   '/dashboard/website': typeof AuthenticatedDashboardWebsiteRoute
   '/dashboard/whatsapp': typeof AuthenticatedDashboardWhatsappRoute
+  '/api/gbp/connect': typeof ApiGbpConnectRoute
   '/api/internal/clinicx-billing-jobs': typeof ApiInternalClinicxBillingJobsRoute
   '/api/internal/clinicx-jobs': typeof ApiInternalClinicxJobsRoute
   '/api/public/clinic-data': typeof ApiPublicClinicDataRoute
@@ -1153,6 +1161,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/walkins': typeof AuthenticatedDashboardWalkinsRoute
   '/_authenticated/dashboard/website': typeof AuthenticatedDashboardWebsiteRoute
   '/_authenticated/dashboard/whatsapp': typeof AuthenticatedDashboardWhatsappRoute
+  '/api/gbp/connect': typeof ApiGbpConnectRoute
   '/api/internal/clinicx-billing-jobs': typeof ApiInternalClinicxBillingJobsRoute
   '/api/internal/clinicx-jobs': typeof ApiInternalClinicxJobsRoute
   '/api/public/clinic-data': typeof ApiPublicClinicDataRoute
@@ -1281,6 +1290,7 @@ export interface FileRouteTypes {
     | '/dashboard/walkins'
     | '/dashboard/website'
     | '/dashboard/whatsapp'
+    | '/api/gbp/connect'
     | '/api/internal/clinicx-billing-jobs'
     | '/api/internal/clinicx-jobs'
     | '/api/public/clinic-data'
@@ -1403,6 +1413,7 @@ export interface FileRouteTypes {
     | '/dashboard/walkins'
     | '/dashboard/website'
     | '/dashboard/whatsapp'
+    | '/api/gbp/connect'
     | '/api/internal/clinicx-billing-jobs'
     | '/api/internal/clinicx-jobs'
     | '/api/public/clinic-data'
@@ -1531,6 +1542,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/walkins'
     | '/_authenticated/dashboard/website'
     | '/_authenticated/dashboard/whatsapp'
+    | '/api/gbp/connect'
     | '/api/internal/clinicx-billing-jobs'
     | '/api/internal/clinicx-jobs'
     | '/api/public/clinic-data'
@@ -1608,6 +1620,7 @@ export interface RootRouteChildren {
   RSlugRoute: typeof RSlugRoute
   RefCodeRoute: typeof RefCodeRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiGbpConnectRoute: typeof ApiGbpConnectRoute
   ApiInternalClinicxBillingJobsRoute: typeof ApiInternalClinicxBillingJobsRoute
   ApiInternalClinicxJobsRoute: typeof ApiInternalClinicxJobsRoute
   ApiPublicClinicDataRoute: typeof ApiPublicClinicDataRoute
@@ -2293,6 +2306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardWhatsappRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/api/gbp/connect': {
+      id: '/api/gbp/connect'
+      path: '/api/gbp/connect'
+      fullPath: '/api/gbp/connect'
+      preLoaderRoute: typeof ApiGbpConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/clinicx-billing-jobs': {
       id: '/api/internal/clinicx-billing-jobs'
       path: '/api/internal/clinicx-billing-jobs'
@@ -2774,6 +2794,7 @@ const rootRouteChildren: RootRouteChildren = {
   RSlugRoute: RSlugRoute,
   RefCodeRoute: RefCodeRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiGbpConnectRoute: ApiGbpConnectRoute,
   ApiInternalClinicxBillingJobsRoute: ApiInternalClinicxBillingJobsRoute,
   ApiInternalClinicxJobsRoute: ApiInternalClinicxJobsRoute,
   ApiPublicClinicDataRoute: ApiPublicClinicDataRoute,

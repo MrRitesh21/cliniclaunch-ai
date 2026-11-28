@@ -2,6 +2,24 @@
  * Utility functions for verifying Google Place IDs and constructing resilient Google Review URLs.
  */
 
+export const GBP_ERROR_MESSAGES: Record<string, string> = {
+  REAUTH_REQUIRED: "Your Google connection expired. Please reconnect your Google Business Profile.",
+  API_NOT_APPROVED:
+    "Google has not yet approved API access for this app. Profile tools run in Readiness Mode until approval.",
+  API_NOT_ENABLED: "A required Google API is not enabled for this app. Contact support.",
+  MISSING_SCOPE: "Google Business Profile permission was not granted. Please reconnect and allow access.",
+  NO_REFRESH_TOKEN: "Google did not return a long-lived connection. Please reconnect and approve all permissions.",
+  INVALID_STATE: "The connection attempt expired or was invalid. Please try connecting again.",
+  RATE_LIMITED: "Google is rate limiting requests. Please try again in a few minutes.",
+  NOT_FOUND: "That item was not found on Google.",
+  PERMISSION_DENIED: "The connected Google account does not have access to this location.",
+  VALIDATION: "Google or our checks rejected the submitted content.",
+  UPSTREAM_ERROR: "Google is temporarily unavailable. Please try again shortly.",
+  TOKEN_REFRESH_FAILED: "We could not refresh your Google connection. Please try again.",
+  DECRYPT_FAILED: "A server configuration problem prevents using your Google connection. Contact support.",
+  CONFIG: "The Google integration is not configured correctly. Contact support.",
+};
+
 /**
  * Determines whether a given string is a genuine, production Google Place ID.
  *
