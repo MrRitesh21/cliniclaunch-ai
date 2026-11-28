@@ -216,7 +216,7 @@ function HowPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 px-8 font-medium border-border bg-surface text-foreground hover:bg-muted/60 rounded-lg"
+                className="h-12 px-8 font-medium"
               >
                 Request Live Walkthrough
               </Button>
@@ -224,7 +224,7 @@ function HowPage() {
             <Link to="/login">
               <Button
                 size="lg"
-                className="h-12 px-8 font-semibold bg-foreground text-background hover:bg-foreground/90 rounded-lg gap-2"
+                className="h-12 px-8 font-medium gap-2"
               >
                 Start 14-day trial <ArrowRight className="size-4" />
               </Button>

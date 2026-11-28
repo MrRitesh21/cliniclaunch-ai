@@ -196,7 +196,7 @@ export function ClinicRoiCalculator() {
             <Link to="/signup" className="block">
               <Button
                 size="lg"
-                className="w-full h-11 rounded-lg text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 gap-2 cursor-pointer"
+                className="w-full h-11 text-sm font-medium gap-2"
               >
                 Start 14-day trial <ArrowRight className="size-4" />
               </Button>

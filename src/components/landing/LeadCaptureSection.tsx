@@ -246,7 +246,7 @@ export function LeadCaptureSection() {
                     type="submit"
                     size="lg"
                     disabled={submitting}
-                    className="w-full h-11 sm:h-12 rounded-xl text-xs sm:text-sm font-bold bg-primary text-primary-foreground gap-2 shadow-md hover:shadow-lg transition-all mt-1"
+                    className="w-full h-11 sm:h-12 text-xs sm:text-sm font-medium gap-2 mt-1"
                   >
                     {submitting ? (
                       <>

@@ -91,14 +91,14 @@ function NewSignupsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline" className="h-9 rounded-lg border-border bg-surface text-xs font-medium gap-1.5">
+          <Button asChild size="sm" variant="outline" className="h-9 text-xs font-medium gap-1.5">
             <Link to="/admin/doctors">
               <Users className="size-3.5" />
               <span>All Doctors</span>
             </Link>
           </Button>
 
-          <Button asChild size="sm" className="h-9 rounded-lg text-xs font-semibold gap-1.5 bg-foreground text-background hover:bg-foreground/90">
+          <Button asChild size="sm" className="h-9 text-xs font-medium gap-1.5">
             <Link to="/admin/crm">
               <span>Doctor CRM</span>
               <ArrowRight className="size-3.5" />

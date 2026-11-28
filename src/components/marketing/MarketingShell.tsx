@@ -146,14 +146,14 @@ export function MarketingShell({ children }: { children: ReactNode }) {
             <Link to="/contact">
               <Button
                 variant="outline"
-                className="font-medium border-border bg-surface text-foreground hover:bg-muted/60 rounded-lg h-9 px-3.5 text-[13px]"
+                className="font-medium h-9 px-4 text-[13px]"
               >
                 Walkthrough
               </Button>
             </Link>
 
             <Link to="/login" search={{ tab: "signup" }}>
-              <Button className="font-semibold bg-foreground text-background hover:bg-foreground/90 rounded-lg gap-1.5 h-9 px-4 text-[13px] transition-colors">
+              <Button className="font-medium gap-1.5 h-9 px-5 text-[13px]">
                 <span>Start trial</span>
                 <ArrowRight className="size-3.5" />
               </Button>
@@ -195,12 +195,12 @@ export function MarketingShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="pt-3 border-t border-border flex flex-col gap-2">
             <Link to="/login" onClick={() => setOpen(false)}>
-              <Button variant="outline" className="w-full font-semibold h-10 rounded-lg">
+              <Button variant="outline" className="w-full font-medium h-10">
                 Clinic Sign in
               </Button>
             </Link>
             <Link to="/contact" onClick={() => setOpen(false)}>
-              <Button className="w-full font-semibold bg-foreground text-background hover:bg-foreground/90 h-10 rounded-lg">
+              <Button className="w-full font-medium h-10">
                 Request Live Walkthrough
               </Button>
             </Link>

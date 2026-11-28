@@ -235,7 +235,7 @@ function FeaturesPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full font-medium border-white/20 bg-transparent text-white hover:bg-white/10 h-11 px-6 rounded-lg"
+                  className="w-full font-medium border-white/25 bg-transparent text-white hover:bg-white/10 h-11 px-7"
                 >
                   Request Walkthrough
                 </Button>
@@ -243,7 +243,8 @@ function FeaturesPage() {
               <Link to="/login" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full font-semibold bg-white text-[#0d1526] hover:bg-slate-100 h-11 px-6 rounded-lg gap-2"
+                  variant="outline"
+                  className="w-full font-semibold bg-white text-[#0d1526] border-white hover:bg-neutral-100 h-11 px-7 gap-2"
                 >
                   Start 14-day trial <ArrowRight className="size-4" />
                 </Button>

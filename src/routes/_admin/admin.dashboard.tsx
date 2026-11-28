@@ -345,7 +345,7 @@ function AdminDashboard() {
               size="sm"
               onClick={handleRefreshAll}
               disabled={statsFetching || healthFetching}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/15 rounded-lg text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
             >
               <RefreshCw className={`size-3.5 mr-1.5 ${statsFetching || healthFetching ? "animate-spin" : ""}`} />
               Sync Live
@@ -355,7 +355,7 @@ function AdminDashboard() {
               variant="outline"
               size="sm"
               onClick={() => setAnnounceOpen(true)}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/15 rounded-lg text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
             >
               <Bell className="size-3.5 mr-1.5 text-slate-300" />
               Broadcast
@@ -365,7 +365,7 @@ function AdminDashboard() {
               variant="outline"
               size="sm"
               onClick={handleExportCSV}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/15 rounded-lg text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
             >
               <Download className="size-3.5 mr-1.5 text-slate-300" />
               Export CSV
@@ -374,7 +374,8 @@ function AdminDashboard() {
             <Button
               asChild
               size="sm"
-              className="h-9 bg-white hover:bg-slate-100 text-[#0d1526] font-semibold rounded-lg text-xs"
+              variant="outline"
+              className="h-9 bg-white hover:bg-neutral-100 text-[#0d1526] border-white font-semibold text-xs"
             >
               <Link to="/admin/doctors/new">
                 <UserPlus className="size-3.5 mr-1.5" />

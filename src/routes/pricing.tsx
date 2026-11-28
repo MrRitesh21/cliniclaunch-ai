@@ -464,8 +464,8 @@ function PricingPage() {
                     <Link to="/signup" className="block w-full">
                       <Button
                         size="lg"
-                        variant={featured ? "default" : "outline"}
-                        className="h-11 w-full rounded-xl text-xs font-bold"
+                        variant={featured ? "secondary" : "default"}
+                        className="h-11 w-full text-xs font-medium"
                       >
                         Start 14-Day Free Trial
                       </Button>
@@ -658,12 +658,12 @@ function PricingPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link to="/contact">
-              <Button size="lg" variant="outline" className="h-11 px-7 rounded-lg text-xs font-semibold bg-surface border-border">
+              <Button size="lg" variant="outline" className="h-11 px-7 text-xs font-medium">
                 Book 10-Min Walkthrough
               </Button>
             </Link>
             <Link to="/signup">
-              <Button size="lg" className="h-11 px-8 rounded-lg text-xs font-semibold gap-2 bg-foreground text-background hover:bg-foreground/90">
+              <Button size="lg" className="h-11 px-8 text-xs font-medium gap-2">
                 Start 14-day trial <ArrowRight className="size-4" />
               </Button>
             </Link>

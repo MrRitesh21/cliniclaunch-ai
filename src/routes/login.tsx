@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Eye, EyeOff, ArrowLeft, Mail } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" {...props}>
@@ -882,14 +882,58 @@ function LoginPage() {
         </div>
       </div>
 
-      {/* Right Image Section */}
+      {/* Right Animated Editorial Panel (Zero image load delay) */}
       <div className="hidden lg:block lg:w-1/2 p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem]">
-          <img
-            src="/auth-cloudscape.jpg"
-            alt="Calm morning cloudscape background"
-            className="h-full w-full object-cover"
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#0d1526] text-[#f4f4f0] p-10 xl:p-12 flex flex-col justify-between border border-white/10">
+          {/* Hairline animated grid backdrop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
           />
+
+          <div className="relative flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+              ClinicX Practice OS
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-emerald-400">
+              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              500+ Clinics Live
+            </span>
+          </div>
+
+          <div className="relative space-y-8 my-auto py-8">
+            <div className="space-y-4">
+              <h2 className="font-display text-3xl xl:text-[2.75rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
+                Practice infrastructure for{" "}
+                <span className="font-editorial text-blue-400 font-normal">independent</span>{" "}
+                doctors.
+              </h2>
+              <p className="text-slate-300 text-sm xl:text-base leading-relaxed max-w-md">
+                Branded domain, automated WhatsApp scheduling, live OPD token queue, and 30-second
+                digital Rx — set up in under five minutes.
+              </p>
+            </div>
+
+            <figure className="bg-white/[0.04] border border-white/10 rounded-2xl p-6 max-w-md space-y-4">
+              <blockquote className="font-display text-base leading-relaxed text-white/95">
+                &ldquo;I went from a paper register to a structured online OPD calendar in a single
+                afternoon.&rdquo;
+              </blockquote>
+              <figcaption className="pt-3 border-t border-white/10 text-xs text-slate-400 font-mono">
+                Dr. Aanya Patel · MD Dermatology, Mumbai
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="relative flex items-center gap-5 text-xs text-slate-400 font-mono">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-4 text-emerald-400" /> DPDP Act 2023
+            </span>
+            <span>·</span>
+            <span>256-bit encrypted</span>
+            <span>·</span>
+            <span>0% commission</span>
+          </div>
         </div>
       </div>
     </div>

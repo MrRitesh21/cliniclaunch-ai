@@ -118,12 +118,12 @@ function FaqPage() {
 
           <div className="mt-12 flex flex-wrap items-center gap-3">
             <Link to="/login">
-              <Button size="lg" className="rounded-lg bg-foreground text-background hover:bg-foreground/90 font-semibold h-11 px-7">
+              <Button size="lg" className="font-medium h-11 px-7">
                 Start 14-day trial
               </Button>
             </Link>
             <Link to="/contact">
-              <Button size="lg" variant="outline" className="rounded-lg border-border bg-surface font-medium h-11 px-6">
+              <Button size="lg" variant="outline" className="font-medium h-11 px-7">
                 Request walkthrough
               </Button>
             </Link>

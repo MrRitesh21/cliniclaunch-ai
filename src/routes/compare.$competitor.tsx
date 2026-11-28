@@ -106,7 +106,7 @@ function ComparePage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
           <Link to="/login">
-            <Button size="lg" className="h-12 px-8 font-semibold bg-foreground text-background hover:bg-foreground/90 rounded-lg gap-2">
+            <Button size="lg" className="h-12 px-8 font-medium gap-2">
               Start 14-day trial <ArrowRight className="size-4" />
             </Button>
           </Link>
@@ -114,7 +114,7 @@ function ComparePage() {
             <Button
               size="lg"
               variant="outline"
-              className="h-12 px-8 font-medium border-border bg-surface text-foreground hover:bg-muted/60 rounded-lg"
+              className="h-12 px-8 font-medium"
             >
               Request Walkthrough
             </Button>
@@ -188,7 +188,8 @@ function ComparePage() {
             <Link to="/login">
               <Button
                 size="lg"
-                className="h-12 px-8 font-semibold bg-white text-[#0d1526] hover:bg-slate-100 rounded-lg"
+                variant="outline"
+                className="h-12 px-8 font-semibold bg-white text-[#0d1526] border-white hover:bg-neutral-100"
               >
                 Start 14-day trial &rarr;
               </Button>
@@ -197,7 +198,7 @@ function ComparePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 px-8 font-medium bg-transparent text-white border-white/20 hover:bg-white/10 rounded-lg"
+                className="h-12 px-8 font-medium bg-transparent text-white border-white/25 hover:bg-white/10"
               >
                 Request Walkthrough
               </Button>

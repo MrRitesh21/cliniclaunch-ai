@@ -306,7 +306,7 @@ function AdminAiClinicBuilderPage() {
             size="sm"
             variant="outline"
             onClick={handleLoadSampleDataset}
-            className="h-9 rounded-lg text-xs font-medium gap-1.5 border-border bg-surface text-foreground hover:bg-muted/60"
+            className="h-9 text-xs font-medium gap-1.5"
           >
             <Building2 className="size-3.5 text-emerald-600" />
             <span>Load Sample Dataset</span>
@@ -316,7 +316,7 @@ function AdminAiClinicBuilderPage() {
             <Button
               size="sm"
               onClick={handleDownloadCsv}
-              className="h-9 rounded-lg text-xs font-semibold gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+              className="h-9 text-xs font-medium gap-1.5"
             >
               <Download className="size-3.5" />
               <span>Export Live URLs</span>

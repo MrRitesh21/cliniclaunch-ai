@@ -427,7 +427,7 @@ function LandingContent() {
                 <Link to="/signup" className="w-full sm:w-auto">
                   <Button
                     size="lg"
-                    className="h-12 w-full sm:w-auto px-7 rounded-lg text-sm font-semibold gap-2 bg-foreground text-background hover:bg-foreground/90 cursor-pointer transition-colors"
+                    className="h-12 w-full sm:w-auto px-7 text-sm font-medium gap-2"
                   >
                     <span>Start 14-day trial</span>
                     <ArrowRight className="size-4" />
@@ -437,7 +437,7 @@ function LandingContent() {
                   size="lg"
                   variant="outline"
                   onClick={() => setDemoModalOpen(true)}
-                  className="h-12 w-full sm:w-auto px-6 rounded-lg text-sm font-medium border-border bg-surface text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                  className="h-12 w-full sm:w-auto px-7 text-sm font-medium"
                 >
                   Request live walkthrough
                 </Button>
@@ -891,7 +891,8 @@ function LandingContent() {
             <Link to="/signup">
               <Button
                 size="lg"
-                className="h-12 w-full sm:w-auto px-8 rounded-lg text-sm font-semibold gap-2 bg-white text-[#0d1526] hover:bg-slate-100 cursor-pointer"
+                variant="outline"
+                className="h-12 w-full sm:w-auto px-8 text-sm font-semibold gap-2 bg-white text-[#0d1526] border-white hover:bg-neutral-100"
               >
                 Start 14-day trial <ArrowRight className="size-4" />
               </Button>
@@ -900,7 +901,7 @@ function LandingContent() {
               size="lg"
               variant="outline"
               onClick={() => setDemoModalOpen(true)}
-              className="h-12 w-full sm:w-auto px-7 rounded-lg text-sm font-medium border-white/20 bg-transparent text-white hover:bg-white/10 cursor-pointer"
+              className="h-12 w-full sm:w-auto px-7 text-sm font-medium border-white/25 bg-transparent text-white hover:bg-white/10"
             >
               Book onboarding call
             </Button>
@@ -914,14 +915,14 @@ function LandingContent() {
           variant="outline"
           size="sm"
           onClick={() => setDemoModalOpen(true)}
-          className="flex-1 h-10 text-xs font-semibold rounded-lg bg-surface"
+          className="flex-1 h-10 text-xs font-medium"
         >
           Walkthrough
         </Button>
         <Link to="/signup" className="flex-1">
           <Button
             size="sm"
-            className="w-full h-10 text-xs font-semibold gap-1 bg-foreground text-background rounded-lg"
+            className="w-full h-10 text-xs font-medium gap-1"
           >
             Start Trial <ArrowRight className="size-3.5" />
           </Button>

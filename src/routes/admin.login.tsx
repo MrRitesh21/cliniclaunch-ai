@@ -165,7 +165,7 @@ function AdminLogin() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-lg font-semibold bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+              className="w-full h-11 font-medium cursor-pointer"
             >
               {loading ? <Loader2 className="size-4 animate-spin" /> : "Sign in to Console"}
             </Button>
