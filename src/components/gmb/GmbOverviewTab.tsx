@@ -288,7 +288,7 @@ export function GmbOverviewTab({
                 size="sm"
                 onClick={onRunAiAgent}
                 disabled={runningAgent}
-                className="h-9 text-xs font-semibold gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
+                className="text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
               >
                 {runningAgent ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -332,7 +332,7 @@ export function GmbOverviewTab({
                   <select
                     value={readiness?.primaryLocation?.id || ""}
                     onChange={(e) => onSelectLocation(e.target.value)}
-                    className="h-7 rounded-md border border-input bg-background px-2 text-xs font-medium"
+                    className="h-8 rounded-xl border border-input bg-surface px-2.5 text-xs font-medium"
                   >
                     {readiness?.locations.map((loc) => (
                       <option key={loc.id} value={loc.id}>

@@ -77,6 +77,7 @@ import { clearDemoSessionFlags, setDemoSessionFlags, CLEAN_DEMO_CLINIC_DATA } fr
 import { getClinicBySlug, ensureDoctorMembership } from "@/lib/clinic.functions";
 import { emailToDeterministicUuid, isValidUuid } from "@/lib/sso-uuid";
 import { DemoConversionWidget } from "@/components/demo/DemoConversionWidget";
+import { DashboardCommandPalette } from "@/components/app/DashboardCommandPalette";
 
 type Clinic = Database["public"]["Tables"]["clinics"]["Row"];
 
@@ -361,17 +362,17 @@ const NavLink = memo(
         to={item.to}
         title={item.label}
         preload="intent"
-        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all active:scale-[0.99] ${
+        className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] transition-all active:scale-[0.99] ${
           active
-            ? "bg-primary/10 text-primary font-bold shadow-xs"
-            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground font-medium"
+            ? "bg-foreground text-background font-semibold shadow-2xs"
+            : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground font-medium"
         }`}
       >
-        <div
-          className={`grid place-items-center size-7 rounded-lg transition-colors ${active ? "bg-primary text-primary-foreground" : "bg-muted/70 text-muted-foreground"}`}
-        >
-          <item.icon className="size-3.5 shrink-0" />
-        </div>
+        <item.icon
+          className={`size-4 shrink-0 ${
+            active ? "text-background" : "text-muted-foreground group-hover:text-foreground"
+          }`}
+        />
         <span
           className={`truncate transition-opacity duration-200 ${isCollapsed ? "hidden group-hover/mainsidebar:inline" : "inline"}`}
         >
@@ -384,7 +385,7 @@ const NavLink = memo(
         ) : (
           active && (
             <ChevronRight
-              className={`size-3.5 ml-auto text-primary font-bold ${isCollapsed ? "hidden group-hover/mainsidebar:inline" : "inline"}`}
+              className={`size-3.5 ml-auto text-background/80 ${isCollapsed ? "hidden group-hover/mainsidebar:inline" : "inline"}`}
             />
           )
         )}
@@ -549,12 +550,12 @@ function SidebarContent({
           >
             Theme
           </span>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-md border border-border/40 ml-auto">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-full bg-secondary border border-border/60 ml-auto">
             <button
               type="button"
               onClick={() => setTheme("light")}
               title="Light mode"
-              className={`p-1 rounded-sm transition-all ${theme === "light" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground/70 hover:text-foreground"}`}
+              className={`p-1.5 rounded-full transition-all cursor-pointer ${theme === "light" ? "bg-surface text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Sun className="size-3.5" />
             </button>
@@ -562,7 +563,7 @@ function SidebarContent({
               type="button"
               onClick={() => setTheme("dark")}
               title="Dark mode"
-              className={`p-1 rounded-sm transition-all ${theme === "dark" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground/70 hover:text-foreground"}`}
+              className={`p-1.5 rounded-full transition-all cursor-pointer ${theme === "dark" ? "bg-surface text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Moon className="size-3.5" />
             </button>
@@ -622,6 +623,7 @@ function DashboardLayout() {
   const router = useRouter();
   const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const { change_password } = Route.useSearch();
 
   const { data: mStatus } = useQuery({
@@ -935,36 +937,36 @@ function DashboardLayout() {
 
   return (
     <div
-      className={`min-h-[100dvh] flex flex-col bg-surface ${
+      className={`min-h-[100dvh] flex flex-col bg-background ${
         isWebsiteStudio ? "h-[100dvh] max-h-[100dvh] overflow-hidden" : ""
       }`}
     >
       {isDemoUser && (
         <div
-          className={`bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white px-4 py-2 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-md z-50 transition-all duration-300 ${isMainSidebarCollapsed ? "md:pl-20" : "md:pl-64"}`}
+          className={`bg-foreground text-background border-b border-border px-4 py-2 text-xs font-medium flex items-center justify-between gap-3 z-50 transition-all duration-300 ${isMainSidebarCollapsed ? "md:pl-20" : "md:pl-64"}`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="size-4 shrink-0 text-amber-300 animate-pulse" />
+            <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
             <span className="truncate">
-              <strong>⚡ Live Demo Mode</strong> — Exploring Dr. Sarah Jenkins' workspace. Real
-              database active!
+              <strong>Live Demo Workspace</strong> — Exploring Dr. Sarah Jenkins&apos; practice.
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Button
               size="xs"
+              variant="outline"
               onClick={startFreeTrial}
-              className="h-7 px-3 text-xs font-bold bg-white text-blue-600 hover:bg-slate-100 shadow-sm border-none cursor-pointer"
+              className="h-7 px-3 text-xs font-semibold bg-background text-foreground hover:bg-background/90 border-0 cursor-pointer"
             >
-              🚀 Claim 14-Day Free Trial &rarr;
+              Start 14-Day Trial &rarr;
             </Button>
             <Button
               size="xs"
               variant="ghost"
               onClick={signOut}
-              className="h-7 text-[11px] text-white/80 hover:text-white hover:bg-white/10"
+              className="h-7 text-[11px] text-background/80 hover:text-background hover:bg-background/10"
             >
-              Exit Demo
+              Exit
             </Button>
           </div>
         </div>
@@ -994,7 +996,7 @@ function DashboardLayout() {
       <div className={`flex-1 flex ${isWebsiteStudio ? "min-h-0 h-full overflow-hidden" : ""}`}>
         {/* Desktop sidebar */}
         <aside
-          className={`hidden md:flex flex-col border-r bg-background fixed left-0 top-0 bottom-0 z-50 transition-all duration-300 ease-in-out ${
+          className={`hidden md:flex flex-col border-r border-border/80 bg-surface/95 backdrop-blur-xl fixed left-0 top-0 bottom-0 z-50 transition-all duration-300 ease-in-out ${
             isMainSidebarCollapsed
               ? "w-16 hover:w-60 group/mainsidebar shadow-2xl overflow-x-hidden"
               : "w-60"
@@ -1087,14 +1089,17 @@ function DashboardLayout() {
           </div>
 
           {/* Desktop Productivity Toolbar */}
-          <div className="hidden md:flex h-14 border-b bg-background/95 backdrop-blur sticky top-0 z-10 px-6 items-center justify-between shrink-0">
+          <div className="hidden md:flex h-14 border-b border-border/70 bg-surface/85 backdrop-blur-xl sticky top-0 z-10 px-6 items-center justify-between shrink-0">
             <div className="flex items-center gap-4 flex-1">
-              {/* Global Search Trigger Placeholder */}
-              <button className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-md px-3 py-1.5 border border-border/50 transition-colors w-64">
-                <Search className="size-4" />
-                <span>Search everything...</span>
-                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-                  <span className="text-xs">⌘</span>K
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/75 hover:bg-secondary rounded-full px-3.5 py-1.5 border border-black/[0.05] dark:border-white/[0.08] transition-colors w-64 cursor-pointer"
+              >
+                <Search className="size-3.5" />
+                <span>Jump to module...</span>
+                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded-full border border-border/70 bg-surface px-1.5 font-mono text-[10px] font-medium text-foreground/75">
+                  ⌘K
                 </kbd>
               </button>
             </div>
@@ -1299,6 +1304,11 @@ function DashboardLayout() {
       )}
 
       {isDemoUser && <DemoConversionWidget onExitDemo={signOut} onStartTrial={startFreeTrial} />}
+      <DashboardCommandPalette
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        items={flatNav.map((n) => ({ to: n.to, label: n.label, icon: n.icon }))}
+      />
     </div>
   );
 }

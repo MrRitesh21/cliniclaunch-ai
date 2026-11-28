@@ -237,7 +237,7 @@ export function GmbPhotoSchedulerTab({
             <select
               value={uploadCategory}
               onChange={(e) => setUploadCategory(e.target.value as any)}
-              className="h-8 w-full rounded-md border border-input bg-background px-3 text-xs"
+              className="h-10 w-full rounded-xl border border-input bg-surface px-3.5 text-xs"
             >
               <option value="EXTERIOR">Exterior / Signboard</option>
               <option value="INTERIOR">Interior / Waiting Lounge</option>

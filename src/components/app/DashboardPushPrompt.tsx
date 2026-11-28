@@ -50,18 +50,18 @@ export function DashboardPushPrompt() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-blue-600/10 via-indigo-500/10 to-transparent p-3.5 sm:p-4 shadow-xs">
+    <div className="relative overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-card p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="size-9 rounded-xl bg-primary text-primary-foreground grid place-items-center shrink-0 shadow-xs mt-0.5">
-            <Bell className="size-4 animate-bounce" />
+          <div className="size-9 rounded-xl bg-secondary text-foreground grid place-items-center shrink-0 border border-border/60 mt-0.5">
+            <Bell className="size-4" />
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h4 className="text-xs sm:text-sm font-bold text-foreground">
+              <h4 className="text-xs sm:text-sm font-semibold text-foreground">
                 Enable Instant Push Notifications
               </h4>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
                 Live Alert
               </span>
             </div>
@@ -82,7 +82,7 @@ export function DashboardPushPrompt() {
             size="sm"
             onClick={handleEnable}
             disabled={push.busy}
-            className="h-8 text-xs font-bold rounded-xl bg-primary text-primary-foreground shadow-xs gap-1.5 px-3.5"
+            className="gap-1.5"
           >
             {push.busy ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -96,7 +96,7 @@ export function DashboardPushPrompt() {
             size="icon"
             variant="ghost"
             onClick={() => setDismissed(true)}
-            className="size-7 rounded-lg text-muted-foreground hover:bg-muted"
+            className="size-7 text-muted-foreground"
           >
             <X className="size-3.5" />
           </Button>

@@ -895,10 +895,10 @@ export function ReviewsPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 active
-                  ? "bg-blue-600 text-white shadow-xs"
-                  : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
+                  ? "bg-foreground text-background shadow-xs"
+                  : "bg-surface border border-border/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="size-3.5" />
@@ -991,16 +991,16 @@ export function ReviewsPage() {
                   key={f.key}
                   type="button"
                   onClick={() => setFilter(f.key)}
-                  className={`text-xs px-2.5 py-1 rounded-lg border transition-all whitespace-nowrap font-medium flex items-center gap-1.5 ${
+                  className={`text-xs px-3 py-1.5 rounded-full border transition-all whitespace-nowrap font-medium flex items-center gap-1.5 cursor-pointer ${
                     filter === f.key
-                      ? "bg-primary text-primary-foreground border-primary font-semibold shadow-xs"
-                      : "bg-card border-border/70 text-muted-foreground hover:text-foreground"
+                      ? "bg-foreground text-background border-foreground font-semibold shadow-2xs"
+                      : "bg-surface border-border/70 text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>{f.label}</span>
                   <span
-                    className={`text-[10px] px-1 rounded-full ${
-                      filter === f.key ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                    className={`text-[10px] px-1.5 rounded-full ${
+                      filter === f.key ? "bg-background/20 text-background" : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {f.count}
@@ -1014,7 +1014,7 @@ export function ReviewsPage() {
                   size="sm"
                   onClick={handleBatchAutoReply}
                   disabled={batchReplying}
-                  className="h-7 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white px-2.5 rounded-lg gap-1.5 shrink-0 shadow-xs cursor-pointer"
+                  className="h-8 text-xs font-semibold px-3 gap-1.5 shrink-0 cursor-pointer"
                 >
                   {batchReplying ? <Loader2 className="size-3 animate-spin" /> : <Bot className="size-3" />}
                   <span>
@@ -1251,7 +1251,7 @@ export function ReviewsPage() {
                       size="sm"
                       onClick={handleSaveDirectLink}
                       disabled={savingDirectLink || !directLinkInput.trim()}
-                      className="h-9 text-xs bg-blue-600 text-white cursor-pointer"
+                      className="text-xs cursor-pointer"
                     >
                       {savingDirectLink ? <Loader2 className="size-3.5 animate-spin" /> : "Link"}
                     </Button>
@@ -1267,7 +1267,7 @@ export function ReviewsPage() {
                       setGmbStep("select");
                       void loadProfilesFromGoogle(clinic?.clinic_name || undefined);
                     }}
-                    className="text-xs text-blue-600 cursor-pointer"
+                    className="text-xs text-primary cursor-pointer"
                   >
                     Search Business Listing on Maps →
                   </Button>
@@ -1296,7 +1296,7 @@ export function ReviewsPage() {
                     size="sm"
                     onClick={() => handleSearchGmb()}
                     disabled={isSearchingGmb || fetchingProfiles}
-                    className="h-9 text-xs bg-blue-600 text-white cursor-pointer"
+                    className="text-xs cursor-pointer"
                   >
                     {isSearchingGmb ? <Loader2 className="size-3.5 animate-spin" /> : "Search"}
                   </Button>
@@ -1339,7 +1339,7 @@ export function ReviewsPage() {
                     size="sm"
                     disabled={!selectedProfile || connectingGmb}
                     onClick={() => handleConfirmProfile()}
-                    className="bg-blue-600 text-white cursor-pointer"
+                    className="cursor-pointer"
                   >
                     {connectingGmb ? "Connecting…" : "Connect Selected"}
                   </Button>
@@ -1384,7 +1384,7 @@ export function ReviewsPage() {
                 size="sm"
                 disabled={savingSlug || !customSlugInput.trim()}
                 onClick={handleSaveCustomSlug}
-                className="bg-blue-600 text-white cursor-pointer"
+                className="cursor-pointer"
               >
                 {savingSlug ? <Loader2 className="size-3 animate-spin mr-1" /> : null}
                 Save Link

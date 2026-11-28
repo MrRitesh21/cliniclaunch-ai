@@ -163,7 +163,7 @@ export function GmbSettingsTab({
               size="sm"
               onClick={handleSaveSettings}
               disabled={saving}
-              className="h-9 text-xs font-semibold gap-1.5 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+              className="text-xs font-semibold gap-1.5 cursor-pointer"
             >
               {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
               <span>{saving ? "Saving…" : "Save Settings"}</span>
@@ -190,7 +190,7 @@ export function GmbSettingsTab({
                   autoReplyMode: e.target.value as GbpAgentSettings["autoReplyMode"],
                 })
               }
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+              className="h-10 w-full rounded-xl border border-input bg-surface px-3.5 text-xs"
             >
               <option value="all">Respond to ALL Reviews Automatically (Recommended)</option>
               <option value="positive_only">Auto-Reply 4-5★, Hold 1-3★ for Doctor Review</option>
@@ -211,7 +211,7 @@ export function GmbSettingsTab({
                   seoTone: e.target.value as GbpAgentSettings["seoTone"],
                 })
               }
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+              className="h-10 w-full rounded-xl border border-input bg-surface px-3.5 text-xs"
             >
               <option value="warm_professional">Warm &amp; Professional (Default)</option>
               <option value="empathetic_family">Caring &amp; Family-Friendly</option>
@@ -297,7 +297,7 @@ export function GmbSettingsTab({
                   onChange={(e) =>
                     setForm({ ...form, reviewRequestDelayHours: Number(e.target.value) || 2 })
                   }
-                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs"
+                  className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-xs"
                 >
                   <option value={1}>1 hour after OPD completion</option>
                   <option value={2}>2 hours after OPD completion (Recommended)</option>
@@ -345,7 +345,7 @@ export function GmbSettingsTab({
                       dailyPostFrequency: e.target.value as GbpAgentSettings["dailyPostFrequency"],
                     })
                   }
-                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs"
+                  className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-xs"
                 >
                   <option value="daily">Daily (7 posts/week)</option>
                   <option value="3x_week">3 times a week</option>
@@ -363,7 +363,7 @@ export function GmbSettingsTab({
                       dailyPostCta: e.target.value as GbpAgentSettings["dailyPostCta"],
                     })
                   }
-                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs"
+                  className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-xs"
                 >
                   <option value="BOOK">Book Online</option>
                   <option value="CALL">Call Clinic</option>
@@ -408,7 +408,7 @@ export function GmbSettingsTab({
             size="sm"
             onClick={handleSaveSettings}
             disabled={saving}
-            className="h-9 text-xs font-semibold gap-1.5 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+            className="text-xs font-semibold gap-1.5 cursor-pointer"
           >
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
             <span>{saving ? "Saving…" : "Save Doctor Settings"}</span>

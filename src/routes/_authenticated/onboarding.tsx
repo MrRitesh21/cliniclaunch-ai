@@ -540,18 +540,18 @@ function Onboarding() {
             return (
               <div key={idx} className="flex flex-col items-center gap-1.5">
                 <div
-                  className={`size-7 rounded-full border grid place-items-center text-[11px] font-semibold transition ${
+                  className={`size-8 rounded-full border grid place-items-center text-[11px] font-semibold transition ${
                     done
-                      ? "bg-primary border-primary text-primary-foreground"
+                      ? "bg-foreground border-foreground text-background"
                       : active
-                        ? "border-primary text-primary bg-primary/5"
-                        : "border-border text-muted-foreground bg-background"
+                        ? "border-foreground text-foreground bg-surface shadow-2xs"
+                        : "border-border text-muted-foreground bg-surface"
                   }`}
                 >
                   {done ? <Check className="size-3.5" /> : idx}
                 </div>
                 <span
-                  className={`text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}
+                  className={`text-[10px] font-medium ${active || done ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {label}
                 </span>

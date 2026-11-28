@@ -173,11 +173,11 @@ export function GmbSeoRewriteTab({
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <Card className="p-5 border-blue-500/20 bg-gradient-to-r from-blue-500/5 via-indigo-500/5 to-transparent shadow-xs">
+      <Card className="p-5 bg-surface shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-blue-600/10 text-blue-600">
+              <span className="p-1.5 rounded-xl bg-secondary text-foreground">
                 <Sparkles className="size-4" />
               </span>
               <h2 className="text-sm font-bold text-foreground">
@@ -204,7 +204,7 @@ export function GmbSeoRewriteTab({
               onClick={handleGenerateRewrite}
               disabled={loading}
               size="sm"
-              className="h-8 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg gap-1.5 shadow-xs cursor-pointer"
+              className="text-xs font-semibold gap-1.5 cursor-pointer"
             >
               {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
               <span>{loading ? "Optimizing…" : "AI Rewrite"}</span>
@@ -262,7 +262,7 @@ export function GmbSeoRewriteTab({
               <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider mb-1">
                 Primary Category
               </p>
-              <Badge className="bg-blue-600 text-white font-medium text-xs px-2.5 py-0.5">
+              <Badge variant="default" className="font-medium text-xs px-3 py-1">
                 {profileData.primaryCategory}
               </Badge>
             </div>

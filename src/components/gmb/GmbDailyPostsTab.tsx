@@ -174,19 +174,19 @@ export function GmbDailyPostsTab({
   return (
     <div className="space-y-6">
       {/* 1. Header & Post Idea Generator */}
-      <Card className="p-5 border-purple-500/20 bg-gradient-to-r from-purple-500/5 via-fuchsia-500/5 to-transparent shadow-xs">
+      <Card className="p-5 bg-surface shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-purple-600/10 text-purple-600">
+              <span className="p-1.5 rounded-xl bg-secondary text-foreground">
                 <Calendar className="size-4" />
               </span>
               <h2 className="text-sm font-bold text-foreground">
                 Daily AI SEO Google Business Posts
               </h2>
               <Badge
-                variant="outline"
-                className="text-[10px] bg-purple-500/10 text-purple-600 border-purple-500/20"
+                variant="secondary"
+                className="text-[10px]"
               >
                 Engagement Freshness
               </Badge>
@@ -197,7 +197,7 @@ export function GmbDailyPostsTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex bg-muted/60 p-0.5 rounded-lg border text-xs">
+            <div className="flex bg-secondary p-0.5 rounded-full border border-border/60 text-xs">
               <button
                 type="button"
                 onClick={() => setPostType("STANDARD")}
@@ -381,7 +381,7 @@ export function GmbDailyPostsTab({
                 </div>
               </div>
 
-              <div className="aspect-video w-full rounded-lg bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-950/40 dark:to-indigo-950/40 border grid place-items-center text-center p-4">
+              <div className="aspect-video w-full rounded-2xl bg-secondary/70 border border-border/70 grid place-items-center text-center p-4">
                 <div className="space-y-1">
                   <Calendar className="size-6 mx-auto text-purple-600/70" />
                   <p className="text-xs font-semibold text-foreground">{postData.title}</p>
@@ -402,7 +402,7 @@ export function GmbDailyPostsTab({
               </div>
 
               <div className="pt-2 border-t flex justify-end">
-                <Button size="sm" className="h-7 text-xs font-semibold bg-blue-600 text-white rounded-md">
+                <Button size="sm" className="h-8 text-xs font-semibold">
                   {postData.callToAction.actionType === "BOOK" ? "Book Online" : "Learn More"}
                 </Button>
               </div>

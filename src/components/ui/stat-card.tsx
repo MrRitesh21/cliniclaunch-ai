@@ -41,21 +41,21 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "p-5 group hover:elevation-raised transition-all duration-300 hover:-translate-y-0.5",
+        "p-5 group hover:border-black/[0.12] dark:hover:border-white/[0.16] hover:shadow-[0_6px_20px_rgba(0,0,0,0.05)] transition-all duration-200",
         className,
       )}
     >
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
+        <h3 className="text-[13px] font-medium text-muted-foreground tracking-tight">{title}</h3>
         {icon && (
-          <div className="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+          <div className="size-9 rounded-xl bg-secondary text-foreground/80 flex items-center justify-center border border-black/[0.04] dark:border-white/[0.06]">
             {icon}
           </div>
         )}
       </div>
 
       <div className="flex items-baseline gap-2">
-        <div className="text-2xl md:text-3xl font-display font-bold tracking-tight text-foreground">
+        <div className="text-2xl md:text-[28px] font-display font-semibold tabular-nums tracking-[-0.025em] text-foreground">
           {value}
         </div>
       </div>
