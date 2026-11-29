@@ -175,7 +175,7 @@ function AdminLayout() {
     <div className="min-h-screen bg-background text-foreground flex font-sans antialiased selection:bg-primary/15 selection:text-primary">
       {/* ─── Architectural Control Rail Sidebar ─── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex flex-col bg-surface border-r border-border transform transition-transform duration-200 ease-out lg:transform-none ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex flex-col bg-surface/85 dark:bg-surface border-r border-input/70 transform transition-transform duration-200 ease-out lg:transform-none ${
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -225,17 +225,17 @@ function AdminLayout() {
                       to={item.to}
                       preload="intent"
                       preloadDelay={30}
-                      className={`group flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-colors select-none ${
+                      className={`group flex items-center justify-between px-3 py-2 rounded-full text-[13px] transition-colors select-none ${
                         active
-                          ? "bg-foreground text-background font-semibold"
-                          : "text-muted-foreground hover:bg-muted/70 hover:text-foreground font-medium"
+                          ? "bg-[#2F7F6F] text-white font-semibold"
+                          : "text-muted-foreground hover:bg-card/80 hover:text-foreground font-medium"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
                           className={`size-4 shrink-0 ${
                             active
-                              ? "text-background"
+                              ? "text-white"
                               : "text-muted-foreground group-hover:text-foreground"
                           }`}
                         />
@@ -296,7 +296,7 @@ function AdminLayout() {
       {/* ─── Main Content Canvas ─── */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         {/* Sticky Architectural Top Bar */}
-        <header className="h-14 bg-surface/95 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">
+        <header className="h-14 bg-card/95 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               className="lg:hidden text-foreground/80 p-1.5 -ml-1 rounded-lg hover:bg-muted border border-border"
@@ -318,15 +318,15 @@ function AdminLayout() {
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Operational Status */}
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-sage/25 text-foreground border border-sage/45 font-medium">
-              <span className="size-1.5 rounded-full bg-sage" />
+            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono bg-[#E3EBE3] text-[#2E7D5B] border border-[#829B83]/45 font-semibold">
+              <span className="size-1.5 rounded-full bg-[#2E7D5B]" />
               <span>OPERATIONAL</span>
             </div>
 
             {/* Command Palette Trigger */}
             <button
               onClick={() => setCmdOpen(true)}
-              className="hidden md:flex items-center gap-2 px-3.5 py-1.5 bg-[#f2f8fc]/85 dark:bg-[#10203e] hover:bg-card border border-border rounded-full text-xs text-muted-foreground w-60 text-left transition-colors cursor-pointer"
+              className="hidden md:flex items-center gap-2 px-3.5 py-1.5 bg-background hover:bg-surface border border-input rounded-full text-xs text-muted-foreground w-60 text-left transition-colors cursor-pointer"
             >
               <Search className="size-3.5 text-muted-foreground" />
               <span>Search clinics, commands...</span>

@@ -39,88 +39,94 @@
   --color-surface-foreground: var(--surface-foreground);
   --color-sage: var(--sage);
   --color-sage-foreground: var(--sage-foreground);
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --color-sage-tint: var(--sage-tint);
+  --color-navy: var(--navy);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader", Georgia, serif;
   --font-serif: "Newsreader", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --radius: 16px;
-  /* 60% Ice Blue — Primary backgrounds, large sections, frosted cards */
-  --background: #b8d5e6;
-  --surface: #d4e6f1;
-  --card: #e1eef6;
-  --popover: #eef6fa;
-  --secondary: #a8cadf;
-  --accent: #c9dfed;
-  --muted: #c9dfed;
-
-  /* 30% Navy — Headlines, navigation, text, buttons */
-  --foreground: #0f1e3c;
-  --surface-foreground: #0f1e3c;
+  --radius: 14px;
+  /* 60% Mist White Background + White Surface + Ice Blue Soft Tint */
+  --background: #f6fafc;
+  --card: #ffffff;
   --card-foreground: #0f1e3c;
+  --popover: #ffffff;
   --popover-foreground: #0f1e3c;
-  --primary: #0f1e3c;
-  --primary-foreground: #eef6fa;
+  --surface: #dcebf4;
+  --surface-foreground: #0f1e3c;
+  --secondary: #dcebf4;
   --secondary-foreground: #0f1e3c;
+  --accent: #dcebf4;
   --accent-foreground: #0f1e3c;
-  --muted-foreground: #2e4368;
+  --muted: #dcebf4;
+  --muted-foreground: #5b6b82;
 
-  /* 10% Sage Green — CTA buttons, highlights, important elements */
+  /* 30% Primary Navy (Headings, text, navbar, secondary buttons) */
+  --foreground: #0f1e3c;
+  --navy: #0f1e3c;
+
+  /* 10% Accent / CTA — Deep Sage Teal + Soft Sage + Pale Sage Tint */
+  --primary: #2f7f6f;
+  --primary-foreground: #ffffff;
   --sage: #829b83;
   --sage-foreground: #0f1e3c;
+  --sage-tint: #e3ebe3;
 
-  /* Semantic Clinical Tokens */
-  --destructive: #c9342b;
-  --destructive-foreground: #ffffff;
-  --success: #5d7a5e;
+  /* Clinical Status Colors */
+  --success: #2e7d5b;
   --success-foreground: #ffffff;
-  --warning: #b45309;
-  --warning-foreground: #ffffff;
-  --info: #0f1e3c;
-  --info-foreground: #eef6fa;
+  --warning: #e0a030;
+  --warning-foreground: #0f1e3c;
+  --destructive: #d64545;
+  --destructive-foreground: #ffffff;
+  --info: #3b82c4;
+  --info-foreground: #ffffff;
 
-  --border: rgba(15, 30, 60, 0.14);
-  --input: rgba(15, 30, 60, 0.24);
-  --ring: #829b83;
+  --border: #dcebf4;
+  --input: #b8d5e6;
+  --ring: #2f7f6f;
 }
 
 html.dark,
 .dark {
-  --background: #0f1e3c; /* Deep Navy Night */
-  --foreground: #e6f1f8;
-  --surface: #15284c;
-  --surface-foreground: #e6f1f8;
-  --card: #1a315a;
-  --card-foreground: #e6f1f8;
-  --popover: #1e3866;
-  --popover-foreground: #e6f1f8;
+  --background: #0b162c;
+  --foreground: #f6fafc;
+  --navy: #0f1e3c;
+  --surface: #132344;
+  --surface-foreground: #f6fafc;
+  --card: #0f1e3c;
+  --card-foreground: #f6fafc;
+  --popover: #162950;
+  --popover-foreground: #f6fafc;
 
-  --primary: #b8d5e6;
-  --primary-foreground: #0f1e3c;
+  --primary: #379280;
+  --primary-foreground: #ffffff;
   --sage: #829b83;
   --sage-foreground: #0f1e3c;
+  --sage-tint: rgba(130, 155, 131, 0.18);
 
-  --secondary: #223d6f;
-  --secondary-foreground: #e6f1f8;
-  --accent: #223d6f;
-  --accent-foreground: #e6f1f8;
-  --muted: #1b3159;
+  --secondary: #1b3159;
+  --secondary-foreground: #f6fafc;
+  --accent: #1b3159;
+  --accent-foreground: #f6fafc;
+  --muted: #162950;
   --muted-foreground: #b8d5e6;
 
-  --destructive: #ff5b52;
-  --destructive-foreground: #ffffff;
-  --success: #829b83;
-  --success-foreground: #0f1e3c;
-  --warning: #ff9f0a;
+  --success: #2e7d5b;
+  --success-foreground: #ffffff;
+  --warning: #e0a030;
   --warning-foreground: #0f1e3c;
-  --info: #b8d5e6;
-  --info-foreground: #0f1e3c;
+  --destructive: #d64545;
+  --destructive-foreground: #ffffff;
+  --info: #3b82c4;
+  --info-foreground: #ffffff;
 
-  --border: rgba(184, 213, 230, 0.16);
-  --input: rgba(184, 213, 230, 0.26);
-  --ring: #829b83;
+  --border: rgba(184, 213, 230, 0.18);
+  --input: rgba(184, 213, 230, 0.28);
+  --ring: #379280;
 }
 
 @layer base {
@@ -143,36 +149,30 @@ html.dark,
     margin: 0;
     padding: 0;
   }
-  h1,
-  h2,
-  h3,
-  h4,
   .font-display {
     font-family: var(--font-display);
     font-optical-sizing: auto;
     letter-spacing: -0.02em;
     font-weight: 600;
   }
-  /* Consistent Apple form controls across native HTML <select> and form fields */
+  /* Consistent clean form controls across native HTML <select> and form fields */
   :where(select) {
-    background-color: #f2f8fc;
+    background-color: var(--card);
     color: var(--foreground);
     border: 1px solid var(--input);
     border-radius: 12px;
     padding-left: 0.75rem;
     padding-right: 1.75rem;
     font-size: 0.875rem;
-    box-shadow: 0 1px 2px rgba(15, 30, 60, 0.04);
+    font-family: var(--font-sans);
+    box-shadow: 0 1px 2px rgba(15, 30, 60, 0.03);
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
     cursor: pointer;
   }
-  .dark :where(select) {
-    background-color: #10203e;
-  }
   :where(select, input, textarea):focus-visible {
     outline: none;
-    border-color: color-mix(in srgb, var(--foreground) 50%, transparent);
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--sage) 28%, transparent);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--primary) 18%, transparent);
   }
 }
 
@@ -190,13 +190,13 @@ html.dark,
   }
 
   .nav-active {
-    background-color: var(--foreground);
-    color: var(--background);
+    background-color: #2f7f6f;
+    color: #ffffff;
     font-weight: 600;
   }
   .dark .nav-active {
-    background-color: var(--foreground);
-    color: var(--background);
+    background-color: #379280;
+    color: #ffffff;
     font-weight: 600;
   }
 

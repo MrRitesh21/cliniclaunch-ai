@@ -456,13 +456,13 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-background font-sans text-foreground antialiased selection:bg-[#0f1e3c] selection:text-[#eef6fa] relative">
+    <div className="flex min-h-screen w-full bg-background font-sans text-foreground antialiased selection:bg-[#0F1E3C] selection:text-white relative">
       {/* Left Form Section */}
       <div className="flex w-full flex-col justify-between lg:w-1/2 min-h-screen">
         {/* Header Branding */}
         <div className="flex items-center justify-between px-6 py-6 md:px-10 md:py-8">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="size-8 rounded-xl bg-[#f2f8fc] p-1 grid place-items-center border border-[#0f1e3c]/15 shadow-2xs overflow-hidden">
+            <div className="size-8 rounded-xl bg-card p-1 grid place-items-center border border-input shadow-2xs overflow-hidden">
               <img src="/logo-icon.png" alt="ClinicX" className="size-full object-contain" />
             </div>
             <span className="font-display text-lg md:text-xl font-bold tracking-tight text-foreground">
@@ -499,7 +499,7 @@ function LoginPage() {
                     type="button"
                     onClick={signInWithGoogle}
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-3 rounded-full border border-[#0f1e3c]/18 bg-[#f2f8fc] px-6 py-3 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-[#e1eef6] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-3 rounded-full border border-input bg-card px-6 py-3 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-surface active:scale-[0.98] cursor-pointer disabled:opacity-60"
                   >
                     <GoogleIcon className="text-lg" />
                     Continue with Google
@@ -508,9 +508,9 @@ function LoginPage() {
 
                 {/* Divider */}
                 <div className="auth-stagger relative mb-6 flex items-center">
-                  <div className="grow border-t border-[#0f1e3c]/15" />
+                  <div className="grow border-t border-input" />
                   <span className="px-4 text-sm text-muted-foreground">or</span>
-                  <div className="grow border-t border-[#0f1e3c]/15" />
+                  <div className="grow border-t border-input" />
                 </div>
 
                 {/* Register Form */}
@@ -526,7 +526,7 @@ function LoginPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your name"
-                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                      className="w-full rounded-full border border-input bg-card px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -541,7 +541,7 @@ function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
-                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                      className="w-full rounded-full border border-input bg-card px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -558,7 +558,7 @@ function LoginPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                        className="w-full rounded-full border border-input bg-card pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                       <button
                         type="button"
@@ -579,16 +579,16 @@ function LoginPage() {
                         type="checkbox"
                         checked={agreedToTerms}
                         onChange={(e) => setAgreedToTerms(e.target.checked)}
-                        className="h-4 w-4 rounded border-[#0f1e3c]/30 text-sage focus:ring-sage cursor-pointer accent-[#829b83]"
+                        className="h-4 w-4 rounded border-input text-[#2F7F6F] focus:ring-[#2F7F6F] cursor-pointer accent-[#2F7F6F]"
                       />
                     </div>
                     <label htmlFor="terms" className="text-sm text-muted-foreground">
                       I agree to all{" "}
-                      <Link to="/terms" className="underline text-foreground hover:opacity-80">
+                      <Link to="/terms" className="underline text-foreground hover:text-primary">
                         Terms
                       </Link>
                       ,{" "}
-                      <Link to="/privacy" className="underline text-foreground hover:opacity-80">
+                      <Link to="/privacy" className="underline text-foreground hover:text-primary">
                         Privacy Policy
                       </Link>{" "}
                       and Fees
@@ -600,7 +600,7 @@ function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                      className="w-full rounded-full bg-[#2F7F6F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#256659] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       {loading ? "Creating account…" : "Sign Up"}
                     </button>
@@ -616,7 +616,7 @@ function LoginPage() {
                       setActiveTab("signin");
                       setShowEmailForm(false);
                     }}
-                    className="font-semibold text-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    className="font-semibold text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
                   >
                     Log in
                   </button>
@@ -642,7 +642,7 @@ function LoginPage() {
                       type="button"
                       onClick={signInWithGoogle}
                       disabled={loading}
-                      className="auth-stagger flex w-full items-center justify-center gap-3 rounded-full border border-[#0f1e3c]/18 bg-[#f2f8fc] px-6 py-3.5 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-[#e1eef6] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                      className="auth-stagger flex w-full items-center justify-center gap-3 rounded-full border border-input bg-card px-6 py-3.5 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-surface active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       <GoogleIcon className="text-lg" />
                       Continue with Google
@@ -656,7 +656,7 @@ function LoginPage() {
                         setShowEmailForm(true);
                       }}
                       disabled={loading}
-                      className="auth-stagger flex w-full items-center justify-center gap-2.5 rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                      className="auth-stagger flex w-full items-center justify-center gap-2.5 rounded-full bg-[#2F7F6F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#256659] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       <Mail className="size-4" />
                       Continue with Email
@@ -684,7 +684,7 @@ function LoginPage() {
                           }
                         }}
                         placeholder="you@clinic.com or 9876543210"
-                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                        className="w-full rounded-full border border-input bg-card px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
 
@@ -696,7 +696,7 @@ function LoginPage() {
                         <button
                           type="button"
                           onClick={() => setView("forgot")}
-                          className="text-xs font-medium text-muted-foreground hover:text-foreground bg-transparent border-none p-0 cursor-pointer"
+                          className="text-xs font-medium text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
                         >
                           Forgot?
                         </button>
@@ -712,7 +712,7 @@ function LoginPage() {
                           }}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter your password"
-                          className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                          className="w-full rounded-full border border-input bg-card pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                         <button
                           type="button"
@@ -729,7 +729,7 @@ function LoginPage() {
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                        className="w-full rounded-full bg-[#2F7F6F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#256659] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                       >
                         {loading ? "Signing in…" : "Log in"}
                       </button>
@@ -751,7 +751,7 @@ function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("signup")}
-                    className="font-semibold text-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    className="font-semibold text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
                   >
                     Sign up
                   </button>
@@ -782,13 +782,13 @@ function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
-                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                      className="w-full rounded-full border border-input bg-card px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="auth-stagger w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] cursor-pointer disabled:opacity-60"
+                    className="auth-stagger w-full rounded-full bg-[#2F7F6F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#256659] cursor-pointer disabled:opacity-60"
                   >
                     {loading ? "Sending reset link…" : "Send reset link"}
                   </button>
@@ -828,7 +828,7 @@ function LoginPage() {
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="At least 6 characters"
-                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                        className="w-full rounded-full border border-input bg-card pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                       <button
                         type="button"
@@ -852,13 +852,13 @@ function LoginPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Confirm new password"
-                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
+                      className="w-full rounded-full border border-input bg-card px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="auth-stagger w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] cursor-pointer disabled:opacity-60"
+                    className="auth-stagger w-full rounded-full bg-[#2F7F6F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#256659] cursor-pointer disabled:opacity-60"
                   >
                     {loading ? "Updating password…" : "Update password"}
                   </button>
@@ -884,50 +884,50 @@ function LoginPage() {
 
       {/* Right Animated Editorial Panel (Zero image load delay) */}
       <div className="hidden lg:block lg:w-1/2 p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#0F1E3C] text-[#eef6fa] p-10 xl:p-12 flex flex-col justify-between border border-[#b8d5e6]/15">
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#0F1E3C] text-white p-10 xl:p-12 flex flex-col justify-between border border-[#B8D5E6]/15">
           {/* Hairline animated grid backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(184,213,230,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(184,213,230,0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(220,235,244,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(220,235,244,0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
           />
 
           <div className="relative flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#b8d5e6]/75">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#DCEBF4]/75">
               ClinicX Practice OS
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage/20 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#b8d5e6]">
-              <span className="size-1.5 rounded-full bg-sage animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#829B83]/45 bg-[#2F7F6F]/25 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#E3EBE3]">
+              <span className="size-1.5 rounded-full bg-[#829B83] animate-pulse" />
               500+ Clinics Live
             </span>
           </div>
 
           <div className="relative space-y-8 my-auto py-8">
             <div className="space-y-4">
-              <h2 className="font-display text-3xl xl:text-[2.85rem] font-semibold leading-[1.06] tracking-[-0.025em] text-[#eef6fa]">
+              <h2 className="font-display text-3xl xl:text-[2.85rem] font-semibold leading-[1.06] tracking-[-0.025em] text-white">
                 Practice infrastructure for{" "}
-                <span className="font-editorial text-[#b8d5e6] font-normal">independent</span>{" "}
+                <span className="font-editorial text-[#DCEBF4] font-normal">independent</span>{" "}
                 doctors.
               </h2>
-              <p className="text-[#b8d5e6]/85 text-sm xl:text-base leading-relaxed max-w-md">
+              <p className="text-[#DCEBF4]/85 text-sm xl:text-base leading-relaxed max-w-md">
                 Branded domain, automated WhatsApp scheduling, live OPD token queue, and 30-second
                 digital Rx — set up in under five minutes.
               </p>
             </div>
 
-            <figure className="bg-[#b8d5e6]/[0.07] border border-[#b8d5e6]/18 rounded-2xl p-6 max-w-md space-y-4">
-              <blockquote className="font-display text-lg leading-relaxed text-[#eef6fa]">
+            <figure className="bg-[#DCEBF4]/[0.08] border border-[#B8D5E6]/18 rounded-2xl p-6 max-w-md space-y-4">
+              <blockquote className="font-display text-lg leading-relaxed text-white">
                 &ldquo;I went from a paper register to a structured online OPD calendar in a single
                 afternoon.&rdquo;
               </blockquote>
-              <figcaption className="pt-3 border-t border-[#b8d5e6]/15 text-xs text-[#b8d5e6]/75 font-mono">
+              <figcaption className="pt-3 border-t border-[#B8D5E6]/15 text-xs text-[#DCEBF4]/75 font-mono">
                 Dr. Aanya Patel · MD Dermatology, Mumbai
               </figcaption>
             </figure>
           </div>
 
-          <div className="relative flex items-center gap-5 text-xs text-[#b8d5e6]/80 font-mono">
+          <div className="relative flex items-center gap-5 text-xs text-[#DCEBF4]/80 font-mono">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="size-4 text-sage" /> DPDP Act 2023
+              <ShieldCheck className="size-4 text-[#829B83]" /> DPDP Act 2023
             </span>
             <span>·</span>
             <span>256-bit encrypted</span>

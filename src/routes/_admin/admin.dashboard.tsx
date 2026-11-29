@@ -312,8 +312,8 @@ function AdminDashboard() {
         <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-sage/25 text-[#eef6fa] border border-sage/45">
-                <span className="size-1.5 rounded-full bg-sage" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-[#2F7F6F]/25 text-[#E3EBE3] border border-[#829B83]/45">
+                <span className="size-1.5 rounded-full bg-[#829B83]" />
                 Live Control Center
               </span>
               {isMaintenanceActive && (

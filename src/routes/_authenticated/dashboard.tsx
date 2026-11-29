@@ -364,13 +364,13 @@ const NavLink = memo(
         preload="intent"
         className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] transition-all active:scale-[0.99] ${
           active
-            ? "bg-foreground text-background font-semibold shadow-2xs"
-            : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground font-medium"
+            ? "bg-[#2F7F6F] text-white font-semibold shadow-2xs"
+            : "text-muted-foreground hover:bg-surface hover:text-foreground font-medium"
         }`}
       >
         <item.icon
           className={`size-4 shrink-0 ${
-            active ? "text-background" : "text-muted-foreground group-hover:text-foreground"
+            active ? "text-white" : "text-muted-foreground group-hover:text-foreground"
           }`}
         />
         <span
@@ -996,7 +996,7 @@ function DashboardLayout() {
       <div className={`flex-1 flex ${isWebsiteStudio ? "min-h-0 h-full overflow-hidden" : ""}`}>
         {/* Desktop sidebar */}
         <aside
-          className={`hidden md:flex flex-col border-r border-border/80 bg-surface/95 backdrop-blur-xl fixed left-0 top-0 bottom-0 z-50 transition-all duration-300 ease-in-out ${
+          className={`hidden md:flex flex-col border-r border-input/70 bg-surface/80 dark:bg-surface/95 backdrop-blur-xl fixed left-0 top-0 bottom-0 z-50 transition-all duration-300 ease-in-out ${
             isMainSidebarCollapsed
               ? "w-16 hover:w-60 group/mainsidebar shadow-2xl overflow-x-hidden"
               : "w-60"
@@ -1089,12 +1089,12 @@ function DashboardLayout() {
           </div>
 
           {/* Desktop Productivity Toolbar */}
-          <div className="hidden md:flex h-14 border-b border-border/70 bg-surface/85 backdrop-blur-xl sticky top-0 z-10 px-6 items-center justify-between shrink-0">
+          <div className="hidden md:flex h-14 border-b border-border bg-card/90 backdrop-blur-xl sticky top-0 z-10 px-6 items-center justify-between shrink-0">
             <div className="flex items-center gap-4 flex-1">
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="flex items-center gap-2 text-xs text-muted-foreground bg-[#f2f8fc]/85 dark:bg-[#10203e] hover:bg-card rounded-full px-3.5 py-1.5 border border-[#0f1e3c]/12 dark:border-white/[0.1] transition-colors w-64 cursor-pointer"
+                className="flex items-center gap-2 text-xs text-muted-foreground bg-background hover:bg-surface rounded-full px-3.5 py-1.5 border border-input transition-colors w-64 cursor-pointer"
               >
                 <Search className="size-3.5" />
                 <span>Jump to module...</span>

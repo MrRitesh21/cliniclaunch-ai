@@ -8,14 +8,16 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-sage text-sage-foreground font-semibold",
+        default: "border-transparent bg-[#2F7F6F] text-white font-semibold",
         secondary:
-          "border-[#0f1e3c]/12 bg-[#b8d5e6]/80 text-[#0f1e3c] dark:bg-secondary dark:text-secondary-foreground",
+          "border-[#B8D5E6]/70 bg-[#DCEBF4] text-[#0F1E3C] dark:bg-secondary dark:text-secondary-foreground",
+        sage:
+          "border-[#829B83]/45 bg-[#E3EBE3] text-[#2E7D5B] dark:bg-sage-tint dark:text-foreground",
         navy:
-          "border-transparent bg-[#0f1e3c] text-[#eef6fa] dark:bg-[#b8d5e6] dark:text-[#0f1e3c]",
+          "border-transparent bg-[#0F1E3C] text-white dark:bg-[#DCEBF4] dark:text-[#0F1E3C]",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-[#0f1e3c]/18 text-foreground bg-[#eef6fa]/85 dark:bg-surface",
+          "border-transparent bg-[#D64545] text-white hover:bg-[#b83737]",
+        outline: "border-[#B8D5E6] text-[#0F1E3C] bg-white dark:border-border dark:bg-card dark:text-foreground",
       },
     },
     defaultVariants: {

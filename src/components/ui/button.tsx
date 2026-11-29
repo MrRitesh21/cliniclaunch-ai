@@ -10,14 +10,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-sage text-sage-foreground font-semibold border border-[#0f1e3c]/12 shadow-[0_1px_2px_rgba(15,30,60,0.08)] hover:bg-[#738d74] dark:hover:bg-[#91aa92]",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-[#2F7F6F] text-white font-semibold shadow-xs hover:bg-[#256659] dark:bg-[#379280] dark:hover:bg-[#2F7F6F]",
+        destructive: "bg-[#D64545] text-white shadow-xs hover:bg-[#b83737]",
         outline:
-          "border border-[#0f1e3c]/18 bg-[#f2f8fc]/90 text-[#0f1e3c] hover:bg-[#e1eef6] dark:border-border dark:bg-surface dark:text-foreground dark:hover:bg-secondary/80",
+          "border border-[#B8D5E6] bg-white text-[#0F1E3C] hover:bg-[#DCEBF4]/60 dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-secondary/80",
         secondary:
-          "bg-[#0f1e3c] text-[#eef6fa] shadow-xs hover:bg-[#172c54] dark:bg-[#b8d5e6] dark:text-[#0f1e3c] dark:hover:bg-[#a6cae0]",
-        ghost: "text-foreground hover:bg-[#0f1e3c]/8 dark:hover:bg-white/10",
-        link: "text-[#0f1e3c] dark:text-[#b8d5e6] underline-offset-4 hover:underline",
+          "bg-[#0F1E3C] text-white font-medium shadow-xs hover:bg-[#172B52] dark:bg-[#DCEBF4] dark:text-[#0F1E3C] dark:hover:bg-[#B8D5E6]",
+        ghost: "text-[#0F1E3C] hover:bg-[#DCEBF4]/70 dark:text-foreground dark:hover:bg-white/10",
+        link: "text-[#2F7F6F] hover:text-[#256659] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-5 py-2",

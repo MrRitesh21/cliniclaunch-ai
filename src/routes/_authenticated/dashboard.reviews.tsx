@@ -897,8 +897,8 @@ export function ReviewsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 active
-                  ? "bg-foreground text-background shadow-xs"
-                  : "bg-surface border border-border/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
+                  ? "bg-[#2F7F6F] text-white shadow-xs"
+                  : "bg-card border border-input hover:bg-surface text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="size-3.5" />
@@ -993,8 +993,8 @@ export function ReviewsPage() {
                   onClick={() => setFilter(f.key)}
                   className={`text-xs px-3 py-1.5 rounded-full border transition-all whitespace-nowrap font-medium flex items-center gap-1.5 cursor-pointer ${
                     filter === f.key
-                      ? "bg-foreground text-background border-foreground font-semibold shadow-2xs"
-                      : "bg-surface border-border/70 text-muted-foreground hover:text-foreground"
+                      ? "bg-[#0F1E3C] text-white border-[#0F1E3C] font-semibold shadow-2xs"
+                      : "bg-card border-input text-muted-foreground hover:bg-surface hover:text-foreground"
                   }`}
                 >
                   <span>{f.label}</span>

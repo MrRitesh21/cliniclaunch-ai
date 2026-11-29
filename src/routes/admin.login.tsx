@@ -145,7 +145,7 @@ function AdminLogin() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@clinicx.in"
-                className="h-11 rounded-xl bg-[#f2f8fc] dark:bg-[#10203e] border-input"
+                className="h-11 rounded-xl bg-card border-input"
               />
             </div>
             <div className="space-y-1.5">
@@ -159,7 +159,7 @@ function AdminLogin() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="h-11 rounded-xl bg-[#f2f8fc] dark:bg-[#10203e] border-input"
+                className="h-11 rounded-xl bg-card border-input"
               />
             </div>
             <Button

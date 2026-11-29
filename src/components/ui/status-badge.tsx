@@ -5,73 +5,73 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
   pending: {
     label: "Pending",
     className:
-      "bg-amber-50   text-amber-700   border-amber-200  dark:bg-amber-950/40  dark:text-amber-400  dark:border-amber-800",
+      "bg-[#E0A030]/15 text-[#8a5d0c] border-[#E0A030]/40 dark:bg-[#E0A030]/20 dark:text-[#f5c76b]",
   },
   confirmed: {
     label: "Confirmed",
     className:
-      "bg-blue-50    text-blue-700    border-blue-200   dark:bg-blue-950/40   dark:text-blue-400   dark:border-blue-800",
+      "bg-[#3B82C4]/12 text-[#235a91] border-[#3B82C4]/35 dark:bg-[#3B82C4]/20 dark:text-[#89bff0]",
   },
   checked_in: {
     label: "Checked In",
     className:
-      "bg-amber-50   text-amber-700   border-amber-200  dark:bg-amber-950/40  dark:text-amber-400  dark:border-amber-800",
+      "bg-[#E0A030]/15 text-[#8a5d0c] border-[#E0A030]/40 dark:bg-[#E0A030]/20 dark:text-[#f5c76b]",
   },
   waiting: {
     label: "In Waiting Room",
     className:
-      "bg-amber-50   text-amber-700   border-amber-200  dark:bg-amber-950/40  dark:text-amber-400  dark:border-amber-800",
+      "bg-[#E0A030]/15 text-[#8a5d0c] border-[#E0A030]/40 dark:bg-[#E0A030]/20 dark:text-[#f5c76b]",
   },
   serving: {
     label: "In Consult",
     className:
-      "bg-purple-50  text-purple-700  border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-800",
+      "bg-[#DCEBF4] text-[#0F1E3C] border-[#B8D5E6] dark:bg-secondary dark:text-foreground",
   },
   in_consultation: {
     label: "In Consult",
     className:
-      "bg-purple-50  text-purple-700  border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-800",
+      "bg-[#DCEBF4] text-[#0F1E3C] border-[#B8D5E6] dark:bg-secondary dark:text-foreground",
   },
   completed: {
     label: "Completed",
     className:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800",
+      "bg-[#E3EBE3] text-[#2E7D5B] border-[#829B83]/45 dark:bg-[#2E7D5B]/25 dark:text-[#98d8b7]",
   },
   cancelled: {
     label: "Cancelled",
     className:
-      "bg-red-50     text-red-700     border-red-200    dark:bg-red-950/40    dark:text-red-400    dark:border-red-800",
+      "bg-[#D64545]/12 text-[#b12f2f] border-[#D64545]/35 dark:bg-[#D64545]/20 dark:text-[#f29b9b]",
   },
   no_show: {
     label: "No-show",
     className:
-      "bg-zinc-100   text-zinc-600    border-zinc-200   dark:bg-zinc-800/40   dark:text-zinc-400   dark:border-zinc-700",
+      "bg-[#DCEBF4]/60 text-[#5B6B82] border-[#DCEBF4] dark:bg-muted dark:text-muted-foreground",
   },
   // Lead statuses
   new: {
     label: "New",
     className:
-      "bg-blue-50    text-blue-700    border-blue-200   dark:bg-blue-950/40   dark:text-blue-400   dark:border-blue-800",
+      "bg-[#3B82C4]/12 text-[#235a91] border-[#3B82C4]/35 dark:bg-[#3B82C4]/20 dark:text-[#89bff0]",
   },
   contacted: {
     label: "Contacted",
     className:
-      "bg-amber-50   text-amber-700   border-amber-200  dark:bg-amber-950/40  dark:text-amber-400  dark:border-amber-800",
+      "bg-[#E0A030]/15 text-[#8a5d0c] border-[#E0A030]/40 dark:bg-[#E0A030]/20 dark:text-[#f5c76b]",
   },
   converted: {
     label: "Converted",
     className:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800",
+      "bg-[#E3EBE3] text-[#2E7D5B] border-[#829B83]/45 dark:bg-[#2E7D5B]/25 dark:text-[#98d8b7]",
   },
   lost: {
     label: "Lost",
     className:
-      "bg-zinc-100   text-zinc-600    border-zinc-200   dark:bg-zinc-800/40   dark:text-zinc-400   dark:border-zinc-700",
+      "bg-[#DCEBF4]/60 text-[#5B6B82] border-[#DCEBF4] dark:bg-muted dark:text-muted-foreground",
   },
   // Generic
-  active: { label: "Active", className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  inactive: { label: "Inactive", className: "bg-zinc-100   text-zinc-600    border-zinc-200" },
-  installed: { label: "Installed", className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  active: { label: "Active", className: "bg-[#E3EBE3] text-[#2E7D5B] border-[#829B83]/45" },
+  inactive: { label: "Inactive", className: "bg-[#DCEBF4]/60 text-[#5B6B82] border-[#DCEBF4]" },
+  installed: { label: "Installed", className: "bg-[#E3EBE3] text-[#2E7D5B] border-[#829B83]/45" },
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
