@@ -107,7 +107,7 @@ export function AdminCommandPalette({ open, onOpenChange }: AdminCommandPaletteP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 gap-0 max-w-2xl bg-[#0d1526] border-white/10 text-[#f4f4f0] overflow-hidden shadow-2xl">
+      <DialogContent className="p-0 gap-0 max-w-2xl bg-[#0F1E3C] border-[#b8d5e6]/15 text-[#eef6fa] overflow-hidden shadow-2xl">
         <DialogTitle className="sr-only">Admin Command Palette</DialogTitle>
 
         {/* Input Bar */}

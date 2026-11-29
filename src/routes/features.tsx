@@ -218,15 +218,15 @@ function FeaturesPage() {
           </div>
 
           {/* Bottom Conversion Band */}
-          <div className="bg-[#0d1526] text-[#f4f4f0] rounded-2xl p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="bg-[#0F1E3C] text-[#eef6fa] rounded-3xl p-8 sm:p-12 border border-[#b8d5e6]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div className="space-y-2.5 max-w-xl">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b8d5e6]/75">
                 Ready in five minutes
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#eef6fa] tracking-tight leading-tight">
                 Test all 12 modules live with sample OPD records.
               </h2>
-              <p className="text-slate-300 text-sm">
+              <p className="text-[#b8d5e6]/85 text-sm">
                 No card required. Request a guided walkthrough or start your 14-day clinic trial.
               </p>
             </div>
@@ -235,7 +235,7 @@ function FeaturesPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full font-medium border-white/25 bg-transparent text-white hover:bg-white/10 h-11 px-7"
+                  className="w-full font-medium border-[#b8d5e6]/30 bg-transparent text-[#eef6fa] hover:bg-white/10 h-11 px-7"
                 >
                   Request Walkthrough
                 </Button>
@@ -243,8 +243,8 @@ function FeaturesPage() {
               <Link to="/login" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  variant="outline"
-                  className="w-full font-semibold bg-white text-[#0d1526] border-white hover:bg-neutral-100 h-11 px-7 gap-2"
+                  variant="default"
+                  className="w-full font-semibold h-11 px-7 gap-2"
                 >
                   Start 14-day trial <ArrowRight className="size-4" />
                 </Button>

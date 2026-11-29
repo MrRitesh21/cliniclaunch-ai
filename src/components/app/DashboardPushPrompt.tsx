@@ -50,10 +50,10 @@ export function DashboardPushPrompt() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-card p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+    <div className="relative overflow-hidden rounded-2xl border border-[#0f1e3c]/[0.11] dark:border-[#b8d5e6]/[0.14] bg-card p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,30,60,0.04)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="size-9 rounded-xl bg-secondary text-foreground grid place-items-center shrink-0 border border-border/60 mt-0.5">
+          <div className="size-9 rounded-xl bg-sage/25 text-foreground grid place-items-center shrink-0 border border-sage/45 mt-0.5">
             <Bell className="size-4" />
           </div>
           <div className="space-y-1">
@@ -61,7 +61,7 @@ export function DashboardPushPrompt() {
               <h4 className="text-xs sm:text-sm font-semibold text-foreground">
                 Enable Instant Push Notifications
               </h4>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sage/30 border border-sage/45 text-foreground">
                 Live Alert
               </span>
             </div>

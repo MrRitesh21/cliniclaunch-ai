@@ -318,15 +318,15 @@ function AdminLayout() {
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Operational Status */}
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-sage/25 text-foreground border border-sage/45 font-medium">
+              <span className="size-1.5 rounded-full bg-sage" />
               <span>OPERATIONAL</span>
             </div>
 
             {/* Command Palette Trigger */}
             <button
               onClick={() => setCmdOpen(true)}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-background hover:bg-muted/60 border border-border rounded-lg text-xs text-muted-foreground w-60 text-left transition-colors cursor-pointer"
+              className="hidden md:flex items-center gap-2 px-3.5 py-1.5 bg-[#f2f8fc]/85 dark:bg-[#10203e] hover:bg-card border border-border rounded-full text-xs text-muted-foreground w-60 text-left transition-colors cursor-pointer"
             >
               <Search className="size-3.5 text-muted-foreground" />
               <span>Search clinics, commands...</span>

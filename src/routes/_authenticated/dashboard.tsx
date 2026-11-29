@@ -943,10 +943,10 @@ function DashboardLayout() {
     >
       {isDemoUser && (
         <div
-          className={`bg-foreground text-background border-b border-border px-4 py-2 text-xs font-medium flex items-center justify-between gap-3 z-50 transition-all duration-300 ${isMainSidebarCollapsed ? "md:pl-20" : "md:pl-64"}`}
+          className={`bg-[#0F1E3C] text-[#eef6fa] border-b border-[#b8d5e6]/15 px-4 py-2 text-xs font-medium flex items-center justify-between gap-3 z-50 transition-all duration-300 ${isMainSidebarCollapsed ? "md:pl-20" : "md:pl-64"}`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
+            <span className="size-2 rounded-full bg-sage shrink-0" />
             <span className="truncate">
               <strong>Live Demo Workspace</strong> — Exploring Dr. Sarah Jenkins&apos; practice.
             </span>
@@ -954,9 +954,9 @@ function DashboardLayout() {
           <div className="flex items-center gap-2 shrink-0">
             <Button
               size="xs"
-              variant="outline"
+              variant="default"
               onClick={startFreeTrial}
-              className="h-7 px-3 text-xs font-semibold bg-background text-foreground hover:bg-background/90 border-0 cursor-pointer"
+              className="h-7 px-3 text-xs font-semibold cursor-pointer"
             >
               Start 14-Day Trial &rarr;
             </Button>
@@ -964,7 +964,7 @@ function DashboardLayout() {
               size="xs"
               variant="ghost"
               onClick={signOut}
-              className="h-7 text-[11px] text-background/80 hover:text-background hover:bg-background/10"
+              className="h-7 text-[11px] text-[#b8d5e6] hover:text-[#eef6fa] hover:bg-white/10"
             >
               Exit
             </Button>
@@ -1094,7 +1094,7 @@ function DashboardLayout() {
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/75 hover:bg-secondary rounded-full px-3.5 py-1.5 border border-black/[0.05] dark:border-white/[0.08] transition-colors w-64 cursor-pointer"
+                className="flex items-center gap-2 text-xs text-muted-foreground bg-[#f2f8fc]/85 dark:bg-[#10203e] hover:bg-card rounded-full px-3.5 py-1.5 border border-[#0f1e3c]/12 dark:border-white/[0.1] transition-colors w-64 cursor-pointer"
               >
                 <Search className="size-3.5" />
                 <span>Jump to module...</span>

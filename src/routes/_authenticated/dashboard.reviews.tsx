@@ -1229,9 +1229,10 @@ export function ReviewsPage() {
                   </p>
                   <Button
                     type="button"
+                    variant="outline"
                     onClick={handleConnectGoogleOAuth}
                     disabled={loadingReadiness}
-                    className="w-full h-10 bg-white hover:bg-neutral-50 text-neutral-900 border border-neutral-300 font-semibold text-xs rounded-xl shadow-xs cursor-pointer"
+                    className="w-full h-10 font-semibold text-xs cursor-pointer"
                   >
                     Continue with Google
                   </Button>

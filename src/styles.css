@@ -37,83 +37,90 @@
   --color-ring: var(--ring);
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --color-sage: var(--sage);
+  --color-sage-foreground: var(--sage-foreground);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   --radius: 16px;
-  --background: #f5f5f7; /* Apple Canvas Light */
-  --foreground: #1d1d1f; /* Apple Obsidian Ink */
-  --surface: #ffffff;
-  --surface-foreground: #1d1d1f;
-  --card: #ffffff;
-  --card-foreground: #1d1d1f;
-  --popover: #ffffff;
-  --popover-foreground: #1d1d1f;
+  /* 60% Ice Blue — Primary backgrounds, large sections, frosted cards */
+  --background: #b8d5e6;
+  --surface: #d4e6f1;
+  --card: #e1eef6;
+  --popover: #eef6fa;
+  --secondary: #a8cadf;
+  --accent: #c9dfed;
+  --muted: #c9dfed;
 
-  /* Apple Clinical System Blue */
-  --primary: #0071e3;
-  --primary-foreground: #ffffff;
+  /* 30% Navy — Headlines, navigation, text, buttons */
+  --foreground: #0f1e3c;
+  --surface-foreground: #0f1e3c;
+  --card-foreground: #0f1e3c;
+  --popover-foreground: #0f1e3c;
+  --primary: #0f1e3c;
+  --primary-foreground: #eef6fa;
+  --secondary-foreground: #0f1e3c;
+  --accent-foreground: #0f1e3c;
+  --muted-foreground: #2e4368;
 
-  /* Crisp Neutral Chrome */
-  --secondary: #ececef;
-  --secondary-foreground: #1d1d1f;
-  --accent: #f0f0f3;
-  --accent-foreground: #1d1d1f;
-  --muted: #f0f0f3;
-  --muted-foreground: #6e6e73;
+  /* 10% Sage Green — CTA buttons, highlights, important elements */
+  --sage: #829b83;
+  --sage-foreground: #0f1e3c;
 
-  /* Clinical Semantic Tokens */
-  --destructive: #ff3b30;
+  /* Semantic Clinical Tokens */
+  --destructive: #c9342b;
   --destructive-foreground: #ffffff;
-  --success: #047857;
+  --success: #5d7a5e;
   --success-foreground: #ffffff;
   --warning: #b45309;
   --warning-foreground: #ffffff;
-  --info: #0071e3;
-  --info-foreground: #ffffff;
+  --info: #0f1e3c;
+  --info-foreground: #eef6fa;
 
-  --border: #e5e5ea;
-  --input: #d2d2d7;
-  --ring: #0071e3;
+  --border: rgba(15, 30, 60, 0.14);
+  --input: rgba(15, 30, 60, 0.24);
+  --ring: #829b83;
 }
 
 html.dark,
 .dark {
-  --background: #000000; /* Apple OLED Black */
-  --foreground: #f5f5f7;
-  --surface: #1c1c1e;
-  --surface-foreground: #f5f5f7;
-  --card: #1c1c1e;
-  --card-foreground: #f5f5f7;
-  --popover: #242426;
-  --popover-foreground: #f5f5f7;
+  --background: #0f1e3c; /* Deep Navy Night */
+  --foreground: #e6f1f8;
+  --surface: #15284c;
+  --surface-foreground: #e6f1f8;
+  --card: #1a315a;
+  --card-foreground: #e6f1f8;
+  --popover: #1e3866;
+  --popover-foreground: #e6f1f8;
 
-  --primary: #0a84ff;
-  --primary-foreground: #ffffff;
+  --primary: #b8d5e6;
+  --primary-foreground: #0f1e3c;
+  --sage: #829b83;
+  --sage-foreground: #0f1e3c;
 
-  --secondary: #2c2c2e;
-  --secondary-foreground: #f5f5f7;
-  --accent: #2c2c2e;
-  --accent-foreground: #f5f5f7;
-  --muted: #2c2c2e;
-  --muted-foreground: #8e8e93;
+  --secondary: #223d6f;
+  --secondary-foreground: #e6f1f8;
+  --accent: #223d6f;
+  --accent-foreground: #e6f1f8;
+  --muted: #1b3159;
+  --muted-foreground: #b8d5e6;
 
-  --destructive: #ff453a;
+  --destructive: #ff5b52;
   --destructive-foreground: #ffffff;
-  --success: #30d158;
-  --success-foreground: #000000;
+  --success: #829b83;
+  --success-foreground: #0f1e3c;
   --warning: #ff9f0a;
-  --warning-foreground: #000000;
-  --info: #0a84ff;
-  --info-foreground: #ffffff;
+  --warning-foreground: #0f1e3c;
+  --info: #b8d5e6;
+  --info-foreground: #0f1e3c;
 
-  --border: #2c2c2e;
-  --input: #3a3a3c;
-  --ring: #0a84ff;
+  --border: rgba(184, 213, 230, 0.16);
+  --input: rgba(184, 213, 230, 0.26);
+  --ring: #829b83;
 }
 
 @layer base {
@@ -142,26 +149,30 @@ html.dark,
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
     font-weight: 600;
   }
   /* Consistent Apple form controls across native HTML <select> and form fields */
   :where(select) {
-    background-color: var(--surface);
+    background-color: #f2f8fc;
     color: var(--foreground);
     border: 1px solid var(--input);
     border-radius: 12px;
     padding-left: 0.75rem;
     padding-right: 1.75rem;
     font-size: 0.875rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    box-shadow: 0 1px 2px rgba(15, 30, 60, 0.04);
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
     cursor: pointer;
   }
+  .dark :where(select) {
+    background-color: #10203e;
+  }
   :where(select, input, textarea):focus-visible {
     outline: none;
-    border-color: color-mix(in srgb, var(--foreground) 45%, transparent);
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--foreground) 7%, transparent);
+    border-color: color-mix(in srgb, var(--foreground) 50%, transparent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--sage) 28%, transparent);
   }
 }
 

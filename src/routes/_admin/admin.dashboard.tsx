@@ -303,36 +303,36 @@ function AdminDashboard() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1680px] mx-auto">
-      {/* ─── Editorial Ink Command Header ─── */}
-      <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0d1526] text-[#f4f4f0] p-6 sm:p-8">
+      {/* ─── Editorial Navy Command Header ─── */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#b8d5e6]/15 bg-[#0F1E3C] text-[#eef6fa] p-6 sm:p-8 shadow-sm">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_75%_25%,black,transparent)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(184,213,230,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(184,213,230,0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_75%_25%,black,transparent)]"
         />
         <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md font-mono text-[10px] uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                <span className="size-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-sage/25 text-[#eef6fa] border border-sage/45">
+                <span className="size-1.5 rounded-full bg-sage" />
                 Live Control Center
               </span>
               {isMaintenanceActive && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md font-mono text-[10px] uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/25">
                   <AlertTriangle className="size-3 text-rose-400" />
                   Maintenance Active
                 </span>
               )}
-              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+              <span className="font-mono text-[11px] text-[#b8d5e6]/75 tabular-nums">
                 UTC {new Date().toISOString().slice(11, 19)} · IST{" "}
                 {new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-[-0.035em] text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl font-display font-semibold tracking-[-0.025em] text-[#eef6fa] leading-tight">
               ClinicX Fleet{" "}
-              <span className="font-editorial text-blue-400 font-normal">Command.</span>
+              <span className="font-editorial text-[#b8d5e6] font-normal">Command.</span>
             </h1>
-            <p className="text-slate-300 max-w-2xl text-xs sm:text-sm leading-relaxed">
+            <p className="text-[#b8d5e6]/85 max-w-2xl text-xs sm:text-sm leading-relaxed">
               Multi-tenant clinic health, verified subscription MRR, WhatsApp receptionist
               gateway, and practice fleet governance.
             </p>
@@ -345,7 +345,7 @@ function AdminDashboard() {
               size="sm"
               onClick={handleRefreshAll}
               disabled={statsFetching || healthFetching}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-[#eef6fa] border-[#b8d5e6]/30 text-xs font-medium cursor-pointer"
             >
               <RefreshCw className={`size-3.5 mr-1.5 ${statsFetching || healthFetching ? "animate-spin" : ""}`} />
               Sync Live
@@ -355,9 +355,9 @@ function AdminDashboard() {
               variant="outline"
               size="sm"
               onClick={() => setAnnounceOpen(true)}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-[#eef6fa] border-[#b8d5e6]/30 text-xs font-medium cursor-pointer"
             >
-              <Bell className="size-3.5 mr-1.5 text-slate-300" />
+              <Bell className="size-3.5 mr-1.5 text-[#b8d5e6]" />
               Broadcast
             </Button>
 
@@ -365,17 +365,17 @@ function AdminDashboard() {
               variant="outline"
               size="sm"
               onClick={handleExportCSV}
-              className="h-9 bg-transparent hover:bg-white/10 text-white border-white/20 text-xs font-medium cursor-pointer"
+              className="h-9 bg-transparent hover:bg-white/10 text-[#eef6fa] border-[#b8d5e6]/30 text-xs font-medium cursor-pointer"
             >
-              <Download className="size-3.5 mr-1.5 text-slate-300" />
+              <Download className="size-3.5 mr-1.5 text-[#b8d5e6]" />
               Export CSV
             </Button>
 
             <Button
               asChild
               size="sm"
-              variant="outline"
-              className="h-9 bg-white hover:bg-neutral-100 text-[#0d1526] border-white font-semibold text-xs"
+              variant="default"
+              className="h-9 font-semibold text-xs"
             >
               <Link to="/admin/doctors/new">
                 <UserPlus className="size-3.5 mr-1.5" />

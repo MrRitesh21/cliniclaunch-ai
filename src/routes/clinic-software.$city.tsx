@@ -159,19 +159,19 @@ function CityPage() {
       </section>
 
       <section className="max-w-4xl mx-auto px-4 pb-20 text-center">
-        <Card className="p-8 sm:p-12 bg-[#0d1526] text-[#f4f4f0] border-white/10 rounded-2xl space-y-4">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        <Card className="p-8 sm:p-12 bg-[#0F1E3C] text-[#eef6fa] border-[#b8d5e6]/15 rounded-3xl space-y-4">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#eef6fa]">
             Trusted by clinics across {city.state}
           </h2>
-          <p className="text-slate-300 text-sm max-w-lg mx-auto">
+          <p className="text-[#b8d5e6]/85 text-sm max-w-lg mx-auto">
             Set up in under 5 minutes. Cancel anytime. Free 14-day trial, no card required.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
             <Link to="/login">
               <Button
                 size="lg"
-                variant="outline"
-                className="h-12 px-8 font-semibold bg-white text-[#0d1526] border-white hover:bg-neutral-100"
+                variant="default"
+                className="h-12 px-8 font-semibold"
               >
                 Start 14-day trial &rarr;
               </Button>
@@ -180,7 +180,7 @@ function CityPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 px-8 font-medium bg-transparent text-white border-white/25 hover:bg-white/10"
+                className="h-12 px-8 font-medium bg-transparent text-[#eef6fa] border-[#b8d5e6]/30 hover:bg-white/10"
               >
                 Request Walkthrough
               </Button>

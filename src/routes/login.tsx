@@ -456,23 +456,23 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-white font-sans text-neutral-950 antialiased selection:bg-neutral-900 selection:text-white relative">
+    <div className="flex min-h-screen w-full bg-background font-sans text-foreground antialiased selection:bg-[#0f1e3c] selection:text-[#eef6fa] relative">
       {/* Left Form Section */}
       <div className="flex w-full flex-col justify-between lg:w-1/2 min-h-screen">
         {/* Header Branding */}
         <div className="flex items-center justify-between px-6 py-6 md:px-10 md:py-8">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="size-8 rounded-lg bg-white p-1 grid place-items-center border border-neutral-200 overflow-hidden">
+            <div className="size-8 rounded-xl bg-[#f2f8fc] p-1 grid place-items-center border border-[#0f1e3c]/15 shadow-2xs overflow-hidden">
               <img src="/logo-icon.png" alt="ClinicX" className="size-full object-contain" />
             </div>
-            <span className="text-lg md:text-xl font-bold tracking-tight text-neutral-950">
+            <span className="font-display text-lg md:text-xl font-bold tracking-tight text-foreground">
               {platformName.toUpperCase()}
             </span>
           </Link>
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="size-3.5" /> Home
           </Link>
@@ -485,10 +485,10 @@ function LoginPage() {
               <>
                 {/* Titles */}
                 <div className="auth-stagger mb-6 text-center">
-                  <h1 className="mb-1.5 text-3xl font-semibold tracking-tight text-neutral-900 md:text-4xl">
+                  <h1 className="font-display mb-1.5 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
                     Create your Account
                   </h1>
-                  <p className="text-sm text-neutral-500">
+                  <p className="text-sm text-muted-foreground">
                     Let&apos;s get started with your 14-day free trial
                   </p>
                 </div>
@@ -499,7 +499,7 @@ function LoginPage() {
                     type="button"
                     onClick={signInWithGoogle}
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-3 rounded-full border border-neutral-200 bg-white px-6 py-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:bg-neutral-100 cursor-pointer disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-3 rounded-full border border-[#0f1e3c]/18 bg-[#f2f8fc] px-6 py-3 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-[#e1eef6] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                   >
                     <GoogleIcon className="text-lg" />
                     Continue with Google
@@ -508,15 +508,15 @@ function LoginPage() {
 
                 {/* Divider */}
                 <div className="auth-stagger relative mb-6 flex items-center">
-                  <div className="grow border-t border-neutral-200" />
-                  <span className="px-4 text-sm text-neutral-400">or</span>
-                  <div className="grow border-t border-neutral-200" />
+                  <div className="grow border-t border-[#0f1e3c]/15" />
+                  <span className="px-4 text-sm text-muted-foreground">or</span>
+                  <div className="grow border-t border-[#0f1e3c]/15" />
                 </div>
 
                 {/* Register Form */}
                 <form onSubmit={signUp} className="flex flex-col gap-4">
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="fname" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="fname" className="text-sm font-medium text-foreground">
                       Name
                     </label>
                     <input
@@ -526,12 +526,12 @@ function LoginPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your name"
-                      className="w-full rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                     />
                   </div>
 
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="email2" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="email2" className="text-sm font-medium text-foreground">
                       Email
                     </label>
                     <input
@@ -541,12 +541,12 @@ function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
-                      className="w-full rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                     />
                   </div>
 
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="pw2" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="pw2" className="text-sm font-medium text-foreground">
                       Password
                     </label>
                     <div className="relative">
@@ -558,12 +558,12 @@ function LoginPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full rounded-full border border-neutral-200 bg-white pl-5 pr-11 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPw(!showPw)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                         aria-label="Toggle password"
                       >
                         {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -579,16 +579,16 @@ function LoginPage() {
                         type="checkbox"
                         checked={agreedToTerms}
                         onChange={(e) => setAgreedToTerms(e.target.checked)}
-                        className="h-4 w-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900 cursor-pointer accent-neutral-900"
+                        className="h-4 w-4 rounded border-[#0f1e3c]/30 text-sage focus:ring-sage cursor-pointer accent-[#829b83]"
                       />
                     </div>
-                    <label htmlFor="terms" className="text-sm text-neutral-600">
+                    <label htmlFor="terms" className="text-sm text-muted-foreground">
                       I agree to all{" "}
-                      <Link to="/terms" className="underline hover:text-neutral-900">
+                      <Link to="/terms" className="underline text-foreground hover:opacity-80">
                         Terms
                       </Link>
                       ,{" "}
-                      <Link to="/privacy" className="underline hover:text-neutral-900">
+                      <Link to="/privacy" className="underline text-foreground hover:opacity-80">
                         Privacy Policy
                       </Link>{" "}
                       and Fees
@@ -600,7 +600,7 @@ function LoginPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                      className="w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       {loading ? "Creating account…" : "Sign Up"}
                     </button>
@@ -608,7 +608,7 @@ function LoginPage() {
                 </form>
 
                 {/* Switch to Login */}
-                <div className="auth-stagger mt-5 text-center text-sm text-neutral-500">
+                <div className="auth-stagger mt-5 text-center text-sm text-muted-foreground">
                   Already have an account?{" "}
                   <button
                     type="button"
@@ -616,7 +616,7 @@ function LoginPage() {
                       setActiveTab("signin");
                       setShowEmailForm(false);
                     }}
-                    className="font-semibold text-neutral-900 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    className="font-semibold text-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
                   >
                     Log in
                   </button>
@@ -627,10 +627,10 @@ function LoginPage() {
             {view === "login" && activeTab === "signin" && (
               <>
                 <div className="auth-stagger mb-7 text-center">
-                  <h1 className="mb-1.5 text-3xl font-semibold tracking-tight text-neutral-900 md:text-4xl">
+                  <h1 className="font-display mb-1.5 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
                     Welcome back
                   </h1>
-                  <p className="text-sm text-neutral-500">
+                  <p className="text-sm text-muted-foreground">
                     Sign in to your {platformName} workspace
                   </p>
                 </div>
@@ -642,7 +642,7 @@ function LoginPage() {
                       type="button"
                       onClick={signInWithGoogle}
                       disabled={loading}
-                      className="auth-stagger flex w-full items-center justify-center gap-3 rounded-full border border-neutral-200 bg-white px-6 py-3.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 active:bg-neutral-100 cursor-pointer disabled:opacity-60"
+                      className="auth-stagger flex w-full items-center justify-center gap-3 rounded-full border border-[#0f1e3c]/18 bg-[#f2f8fc] px-6 py-3.5 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-[#e1eef6] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       <GoogleIcon className="text-lg" />
                       Continue with Google
@@ -656,7 +656,7 @@ function LoginPage() {
                         setShowEmailForm(true);
                       }}
                       disabled={loading}
-                      className="auth-stagger flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                      className="auth-stagger flex w-full items-center justify-center gap-2.5 rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
                       <Mail className="size-4" />
                       Continue with Email
@@ -665,7 +665,7 @@ function LoginPage() {
                 ) : (
                   <form onSubmit={signIn} className="flex flex-col gap-4">
                     <div className="auth-stagger flex flex-col gap-2">
-                      <label htmlFor="identifier" className="text-sm font-medium text-neutral-800">
+                      <label htmlFor="identifier" className="text-sm font-medium text-foreground">
                         Email or Mobile Number
                       </label>
                       <input
@@ -684,19 +684,19 @@ function LoginPage() {
                           }
                         }}
                         placeholder="you@clinic.com or 9876543210"
-                        className="w-full rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                       />
                     </div>
 
                     <div className="auth-stagger flex flex-col gap-2">
                       <div className="flex items-center justify-between">
-                        <label htmlFor="password" className="text-sm font-medium text-neutral-800">
+                        <label htmlFor="password" className="text-sm font-medium text-foreground">
                           Password
                         </label>
                         <button
                           type="button"
                           onClick={() => setView("forgot")}
-                          className="text-xs font-medium text-neutral-500 hover:text-neutral-900 bg-transparent border-none p-0 cursor-pointer"
+                          className="text-xs font-medium text-muted-foreground hover:text-foreground bg-transparent border-none p-0 cursor-pointer"
                         >
                           Forgot?
                         </button>
@@ -712,12 +712,12 @@ function LoginPage() {
                           }}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter your password"
-                          className="w-full rounded-full border border-neutral-200 bg-white pl-5 pr-11 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                          className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPw(!showPw)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                           aria-label="Toggle password"
                         >
                           {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -729,7 +729,7 @@ function LoginPage() {
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                        className="w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] active:scale-[0.98] cursor-pointer disabled:opacity-60"
                       >
                         {loading ? "Signing in…" : "Log in"}
                       </button>
@@ -738,7 +738,7 @@ function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowEmailForm(false)}
-                      className="auth-stagger text-center text-xs font-medium text-neutral-500 hover:text-neutral-900 bg-transparent border-none py-1 cursor-pointer"
+                      className="auth-stagger text-center text-xs font-medium text-muted-foreground hover:text-foreground bg-transparent border-none py-1 cursor-pointer"
                     >
                       &larr; Back to login options
                     </button>
@@ -746,12 +746,12 @@ function LoginPage() {
                 )}
 
                 {/* Switch to Register */}
-                <div className="auth-stagger mt-6 text-center text-sm text-neutral-500">
+                <div className="auth-stagger mt-6 text-center text-sm text-muted-foreground">
                   Don&apos;t have an account?{" "}
                   <button
                     type="button"
                     onClick={() => setActiveTab("signup")}
-                    className="font-semibold text-neutral-900 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    className="font-semibold text-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
                   >
                     Sign up
                   </button>
@@ -762,17 +762,17 @@ function LoginPage() {
             {view === "forgot" && (
               <>
                 <div className="auth-stagger mb-6 text-center">
-                  <h1 className="mb-1.5 text-3xl font-semibold tracking-tight text-neutral-900">
+                  <h1 className="font-display mb-1.5 text-3xl font-semibold tracking-tight text-foreground">
                     Forgot Password
                   </h1>
-                  <p className="text-sm text-neutral-500">
+                  <p className="text-sm text-muted-foreground">
                     Enter your clinic email to receive a reset link
                   </p>
                 </div>
 
                 <form onSubmit={handleForgotPassword} className="flex flex-col gap-4">
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="forgot-email" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="forgot-email" className="text-sm font-medium text-foreground">
                       Email
                     </label>
                     <input
@@ -782,20 +782,20 @@ function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
-                      className="w-full rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="auth-stagger w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 cursor-pointer disabled:opacity-60"
+                    className="auth-stagger w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] cursor-pointer disabled:opacity-60"
                   >
                     {loading ? "Sending reset link…" : "Send reset link"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setView("login")}
-                    className="auth-stagger text-center text-xs font-medium text-neutral-500 hover:text-neutral-900 bg-transparent border-none py-1 cursor-pointer"
+                    className="auth-stagger text-center text-xs font-medium text-muted-foreground hover:text-foreground bg-transparent border-none py-1 cursor-pointer"
                   >
                     &larr; Back to sign in
                   </button>
@@ -806,17 +806,17 @@ function LoginPage() {
             {view === "reset" && (
               <>
                 <div className="auth-stagger mb-6 text-center">
-                  <h1 className="mb-1.5 text-3xl font-semibold tracking-tight text-neutral-900">
+                  <h1 className="font-display mb-1.5 text-3xl font-semibold tracking-tight text-foreground">
                     Reset Password
                   </h1>
-                  <p className="text-sm text-neutral-500">
+                  <p className="text-sm text-muted-foreground">
                     Create a new password for your clinic account
                   </p>
                 </div>
 
                 <form onSubmit={handleResetPassword} className="flex flex-col gap-4">
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="new-pw" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="new-pw" className="text-sm font-medium text-foreground">
                       New Password
                     </label>
                     <div className="relative">
@@ -828,12 +828,12 @@ function LoginPage() {
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="At least 6 characters"
-                        className="w-full rounded-full border border-neutral-200 bg-white pl-5 pr-11 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                        className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] pl-5 pr-11 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPw(!showPw)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                         aria-label="Toggle password"
                       >
                         {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -841,7 +841,7 @@ function LoginPage() {
                     </div>
                   </div>
                   <div className="auth-stagger flex flex-col gap-2">
-                    <label htmlFor="confirm-pw" className="text-sm font-medium text-neutral-800">
+                    <label htmlFor="confirm-pw" className="text-sm font-medium text-foreground">
                       Confirm Password
                     </label>
                     <input
@@ -852,13 +852,13 @@ function LoginPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Confirm new password"
-                      className="w-full rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                      className="w-full rounded-full border border-[#0f1e3c]/20 bg-[#f2f8fc] px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-[#0f1e3c]/50 focus:outline-none focus:ring-2 focus:ring-sage/35"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="auth-stagger w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 cursor-pointer disabled:opacity-60"
+                    className="auth-stagger w-full rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-sage-foreground border border-[#0f1e3c]/12 shadow-sm transition-all hover:bg-[#738d74] cursor-pointer disabled:opacity-60"
                   >
                     {loading ? "Updating password…" : "Update password"}
                   </button>
@@ -869,13 +869,13 @@ function LoginPage() {
         </div>
 
         {/* Bottom Legal Footer */}
-        <div className="px-6 py-5 md:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-400">
+        <div className="px-6 py-5 md:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>DPDP Act 2023 · End-to-end encrypted</span>
-          <div className="flex items-center gap-5 font-medium text-neutral-500">
-            <Link to="/privacy" className="hover:text-neutral-900 transition-colors">
+          <div className="flex items-center gap-5 font-medium">
+            <Link to="/privacy" className="hover:text-foreground transition-colors">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="hover:text-neutral-900 transition-colors">
+            <Link to="/terms" className="hover:text-foreground transition-colors">
               Terms of Service
             </Link>
           </div>
@@ -884,50 +884,50 @@ function LoginPage() {
 
       {/* Right Animated Editorial Panel (Zero image load delay) */}
       <div className="hidden lg:block lg:w-1/2 p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#0d1526] text-[#f4f4f0] p-10 xl:p-12 flex flex-col justify-between border border-white/10">
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#0F1E3C] text-[#eef6fa] p-10 xl:p-12 flex flex-col justify-between border border-[#b8d5e6]/15">
           {/* Hairline animated grid backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(184,213,230,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(184,213,230,0.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
           />
 
           <div className="relative flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#b8d5e6]/75">
               ClinicX Practice OS
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-emerald-400">
-              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage/20 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#b8d5e6]">
+              <span className="size-1.5 rounded-full bg-sage animate-pulse" />
               500+ Clinics Live
             </span>
           </div>
 
           <div className="relative space-y-8 my-auto py-8">
             <div className="space-y-4">
-              <h2 className="font-display text-3xl xl:text-[2.75rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
+              <h2 className="font-display text-3xl xl:text-[2.85rem] font-semibold leading-[1.06] tracking-[-0.025em] text-[#eef6fa]">
                 Practice infrastructure for{" "}
-                <span className="font-editorial text-blue-400 font-normal">independent</span>{" "}
+                <span className="font-editorial text-[#b8d5e6] font-normal">independent</span>{" "}
                 doctors.
               </h2>
-              <p className="text-slate-300 text-sm xl:text-base leading-relaxed max-w-md">
+              <p className="text-[#b8d5e6]/85 text-sm xl:text-base leading-relaxed max-w-md">
                 Branded domain, automated WhatsApp scheduling, live OPD token queue, and 30-second
                 digital Rx — set up in under five minutes.
               </p>
             </div>
 
-            <figure className="bg-white/[0.04] border border-white/10 rounded-2xl p-6 max-w-md space-y-4">
-              <blockquote className="font-display text-base leading-relaxed text-white/95">
+            <figure className="bg-[#b8d5e6]/[0.07] border border-[#b8d5e6]/18 rounded-2xl p-6 max-w-md space-y-4">
+              <blockquote className="font-display text-lg leading-relaxed text-[#eef6fa]">
                 &ldquo;I went from a paper register to a structured online OPD calendar in a single
                 afternoon.&rdquo;
               </blockquote>
-              <figcaption className="pt-3 border-t border-white/10 text-xs text-slate-400 font-mono">
+              <figcaption className="pt-3 border-t border-[#b8d5e6]/15 text-xs text-[#b8d5e6]/75 font-mono">
                 Dr. Aanya Patel · MD Dermatology, Mumbai
               </figcaption>
             </figure>
           </div>
 
-          <div className="relative flex items-center gap-5 text-xs text-slate-400 font-mono">
+          <div className="relative flex items-center gap-5 text-xs text-[#b8d5e6]/80 font-mono">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="size-4 text-emerald-400" /> DPDP Act 2023
+              <ShieldCheck className="size-4 text-sage" /> DPDP Act 2023
             </span>
             <span>·</span>
             <span>256-bit encrypted</span>

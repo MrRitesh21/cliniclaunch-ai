@@ -446,15 +446,15 @@ function LandingContent() {
               {/* Quiet operational ledger */}
               <div className="hero-stagger pt-4 border-t border-border/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="size-3.5 text-sage" />
                   <span>14-day full access</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="size-3.5 text-sage" />
                   <span>No card required</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="size-3.5 text-sage" />
                   <span>0% fee commission</span>
                 </span>
               </div>
@@ -555,56 +555,56 @@ function LandingContent() {
       </section>
 
       {/* ============================================================ */}
-      {/* 04. TONAL FLIP — DEEP CLINICAL INK ARCHITECTURE              */}
+      {/* 04. TONAL FLIP — DEEP CLINICAL NAVY ARCHITECTURE             */}
       {/* ============================================================ */}
-      <section className="bg-[#0d1526] text-[#f4f4f0] py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="bg-[#0F1E3C] text-[#eef6fa] py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-[#b8d5e6]/15">
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7 space-y-3">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b8d5e6]/75">
                 02 — Clinical Infrastructure
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-white leading-[1.08]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.025em] text-[#eef6fa] leading-[1.08]">
                 Built to replace five disconnected tools.
               </h2>
             </div>
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4">
-              <p className="text-sm text-slate-300 leading-relaxed lg:text-right max-w-md">
+              <p className="text-sm text-[#b8d5e6]/85 leading-relaxed lg:text-right max-w-md">
                 Every module reads from one patient record — eliminating duplicate data entry
                 between reception, doctor desk, and billing.
               </p>
               <Link
                 to="/features"
-                className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-white hover:text-blue-300 transition-colors"
+                className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#eef6fa] hover:text-sage transition-colors"
               >
                 Explore all 12 modules <ArrowUpRight className="size-3.5" />
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#b8d5e6]/15">
             {ARCHITECTURE_PILLARS.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.index}
-                  className="p-7 sm:p-8 border-r border-b border-white/10 hover:bg-white/[0.03] transition-colors flex flex-col justify-between gap-8"
+                  className="p-7 sm:p-8 border-r border-b border-[#b8d5e6]/15 hover:bg-[#b8d5e6]/[0.05] transition-colors flex flex-col justify-between gap-8"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] text-slate-400">{item.index}</span>
-                      <Icon className="size-4 text-slate-300" />
+                      <span className="font-mono text-[11px] text-[#b8d5e6]/70">{item.index}</span>
+                      <Icon className="size-4 text-[#b8d5e6]" />
                     </div>
-                    <h3 className="font-display text-lg font-bold text-white tracking-tight">
+                    <h3 className="font-display text-lg font-semibold text-[#eef6fa] tracking-tight">
                       {item.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#b8d5e6]/80 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-emerald-400">{item.metric}</span>
-                    <ArrowRight className="size-3.5 text-slate-500" />
+                  <div className="pt-4 border-t border-[#b8d5e6]/15 flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-sage">{item.metric}</span>
+                    <ArrowRight className="size-3.5 text-[#b8d5e6]/55" />
                   </div>
                 </div>
               );
@@ -871,18 +871,18 @@ function LandingContent() {
       </section>
 
       {/* ============================================================ */}
-      {/* 11. FINAL QUIET DARK CONVERSION BAND                         */}
+      {/* 11. FINAL QUIET NAVY CONVERSION BAND                         */}
       {/* ============================================================ */}
-      <section className="bg-[#0d1526] text-[#f4f4f0] border-t border-white/10 py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <section className="bg-[#0F1E3C] text-[#eef6fa] border-t border-[#b8d5e6]/15 py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b8d5e6]/75">
               Start in under five minutes
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#eef6fa] leading-tight">
               Run your morning OPD without front-desk bottlenecks.
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#b8d5e6]/85 leading-relaxed">
               Full 14-day clinic trial with free domain setup, staff training, and zero patient fee
               commissions.
             </p>
@@ -891,8 +891,8 @@ function LandingContent() {
             <Link to="/signup">
               <Button
                 size="lg"
-                variant="outline"
-                className="h-12 w-full sm:w-auto px-8 text-sm font-semibold gap-2 bg-white text-[#0d1526] border-white hover:bg-neutral-100"
+                variant="default"
+                className="h-12 w-full sm:w-auto px-8 text-sm font-semibold gap-2"
               >
                 Start 14-day trial <ArrowRight className="size-4" />
               </Button>
@@ -901,7 +901,7 @@ function LandingContent() {
               size="lg"
               variant="outline"
               onClick={() => setDemoModalOpen(true)}
-              className="h-12 w-full sm:w-auto px-7 text-sm font-medium border-white/25 bg-transparent text-white hover:bg-white/10"
+              className="h-12 w-full sm:w-auto px-7 text-sm font-medium border-[#b8d5e6]/30 bg-transparent text-[#eef6fa] hover:bg-white/10"
             >
               Book onboarding call
             </Button>

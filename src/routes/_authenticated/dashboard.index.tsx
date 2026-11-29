@@ -295,12 +295,12 @@ function Overview() {
       )}
 
       {/* Executive Doctor Header Card */}
-      <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+      <div className="relative overflow-hidden rounded-3xl border border-[#0f1e3c]/[0.11] dark:border-[#b8d5e6]/[0.14] bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,30,60,0.04)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-emerald-500" />
-              <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              <span className="size-2 rounded-full bg-sage" />
+              <h2 className="font-sans text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 {clinic.clinic_name} • Practice Active
               </h2>
             </div>
